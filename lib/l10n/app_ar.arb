@@ -141,5 +141,75 @@
   "examDetailSource": "المصدر",
   "examDetailEvidenceSupported": "مدعوم بالمصدر",
   "examDetailEvidenceInferred": "مستنتج من المصدر",
-  "examDetailEvidenceNotFound": "مش موجود في المصدر"
+  "examDetailEvidenceNotFound": "مش موجود في المصدر",
+  "runSettingsTitle": "إعداد الامتحان",
+  "runSettingsIntro": "اضبط الامتحان قبل ما تبدأ.",
+  "runTypeTitle": "نوع الأسئلة",
+  "runTypeAll": "الكل مع بعض",
+  "runTypeMcq": "أسئلة MCQ بس",
+  "runTypeTf": "أسئلة صح وغلط بس",
+  "runOrderTitle": "ترتيب الأسئلة",
+  "runOrderOriginal": "بالترتيب الأصلي",
+  "runOrderRandom": "عشوائي",
+  "runOptionsOrderTitle": "ترتيب الاختيارات",
+  "runOptionsOrderOriginal": "بالترتيب الأصلي",
+  "runOptionsOrderRandom": "عشوائي",
+  "runCountTitle": "عدد الأسئلة",
+  "runStart": "ابدأ الامتحان",
+  "runQuestionOf": "سؤال {current} من {total}",
+  "@runQuestionOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "runAnswered": "تمت الإجابة على {answered} من {total}",
+  "@runAnswered": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "runHintShow": "عرض التلميح",
+  "runHintHide": "إخفاء التلميح",
+  "runExplanation": "الشرح",
+  "runPrevious": "السابق",
+  "runNext": "التالي",
+  "runFinish": "إنهاء الامتحان",
+  "runGrid": "شبكة الأسئلة",
+  "resultTitle": "النتيجة",
+  "resultPercent": "النسبة المئوية",
+  "resultCorrect": "صح",
+  "resultWrong": "غلط",
+  "resultUnanswered": "ما اتحلتش",
+  "resultByType": "الأداء حسب نوع الأسئلة",
+  "resultMcq": "أسئلة MCQ",
+  "resultTf": "أسئلة صح وغلط",
+  "resultReviewWrong": "مراجعة الأسئلة الخاطئة",
+  "resultRestart": "إعادة الامتحان بنفس الإعدادات",
+  "runCountAll": "الكل ({count})",
+  "@runCountAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "runCountValue": "{count} سؤال",
+  "@runCountValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "runReadAll": "اعرض كل الأسئلة والإجابات"
 }

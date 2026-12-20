@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/models/exam_summary.dart';
-import '../detail/exam_detail_screen.dart';
+import '../run/exam_run_settings_screen.dart';
 import 'exam_list_cubit.dart';
 import 'exam_list_state.dart';
 
@@ -55,7 +55,7 @@ class _ExamTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: () => Navigator.of(context).push(
-          ExamDetailScreen.route(examId: exam.id),
+          ExamRunSettingsScreen.route(examId: exam.id),
         ),
         title: Text(
           exam.title,

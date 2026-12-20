@@ -511,6 +511,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not found in the source'**
   String get examDetailEvidenceNotFound;
+
+  /// No description provided for @runSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam settings'**
+  String get runSettingsTitle;
+
+  /// No description provided for @runSettingsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the exam up before you start.'**
+  String get runSettingsIntro;
+
+  /// No description provided for @runTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Question type'**
+  String get runTypeTitle;
+
+  /// No description provided for @runTypeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All together'**
+  String get runTypeAll;
+
+  /// No description provided for @runTypeMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice only'**
+  String get runTypeMcq;
+
+  /// No description provided for @runTypeTf.
+  ///
+  /// In en, this message translates to:
+  /// **'True / false only'**
+  String get runTypeTf;
+
+  /// No description provided for @runOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Question order'**
+  String get runOrderTitle;
+
+  /// No description provided for @runOrderOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original order'**
+  String get runOrderOriginal;
+
+  /// No description provided for @runOrderRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get runOrderRandom;
+
+  /// No description provided for @runOptionsOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Option order'**
+  String get runOptionsOrderTitle;
+
+  /// No description provided for @runOptionsOrderOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original order'**
+  String get runOptionsOrderOriginal;
+
+  /// No description provided for @runOptionsOrderRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get runOptionsOrderRandom;
+
+  /// No description provided for @runCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How many questions'**
+  String get runCountTitle;
+
+  /// No description provided for @runStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the exam'**
+  String get runStart;
+
+  /// No description provided for @runQuestionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String runQuestionOf(int current, int total);
+
+  /// No description provided for @runAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'{answered} of {total} answered'**
+  String runAnswered(int answered, int total);
+
+  /// No description provided for @runHintShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the hint'**
+  String get runHintShow;
+
+  /// No description provided for @runHintHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the hint'**
+  String get runHintHide;
+
+  /// No description provided for @runExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get runExplanation;
+
+  /// No description provided for @runPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get runPrevious;
+
+  /// No description provided for @runNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get runNext;
+
+  /// No description provided for @runFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get runFinish;
+
+  /// No description provided for @runGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Question grid'**
+  String get runGrid;
+
+  /// No description provided for @resultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get resultTitle;
+
+  /// No description provided for @resultPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get resultPercent;
+
+  /// No description provided for @resultCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get resultCorrect;
+
+  /// No description provided for @resultWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get resultWrong;
+
+  /// No description provided for @resultUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered'**
+  String get resultUnanswered;
+
+  /// No description provided for @resultByType.
+  ///
+  /// In en, this message translates to:
+  /// **'How you did by question type'**
+  String get resultByType;
+
+  /// No description provided for @resultMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice'**
+  String get resultMcq;
+
+  /// No description provided for @resultTf.
+  ///
+  /// In en, this message translates to:
+  /// **'True / false'**
+  String get resultTf;
+
+  /// No description provided for @resultReviewWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the wrong answers'**
+  String get resultReviewWrong;
+
+  /// No description provided for @resultRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Run it again with the same settings'**
+  String get resultRestart;
+
+  /// No description provided for @runCountAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String runCountAll(int count);
+
+  /// No description provided for @runCountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String runCountValue(int count);
+
+  /// No description provided for @runReadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Read every question and answer'**
+  String get runReadAll;
 }
 
 class _AppLocalizationsDelegate
