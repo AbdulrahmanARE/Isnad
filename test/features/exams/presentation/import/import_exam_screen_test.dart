@@ -62,7 +62,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('ar'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<ImportExamCubit>.value(
           value: cubit,

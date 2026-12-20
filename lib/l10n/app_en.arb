@@ -123,5 +123,14 @@
   "navMyExams": "My exams",
   "navAddExam": "Add exam",
   "homeEmptyTitle": "No exams yet",
-  "homeEmptyBody": "Your first exam shows up here with its subject and questions."
+  "homeEmptyBody": "Your first exam shows up here with its subject and questions.",
+  "navSettings": "Settings",
+  "settingsTitle": "Settings",
+  "settingsTheme": "Appearance",
+  "settingsThemeSystem": "Match the phone",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsLanguage": "Language",
+  "settingsLanguageArabic": "عربي",
+  "settingsLanguageEnglish": "English"
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../exams/presentation/import/import_exam_screen.dart';
+import '../../settings/presentation/settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,6 +17,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _onDestination(int index) async {
     if (index == 1) {
       await Navigator.of(context).push(ImportExamScreen.route());
+      return;
+    }
+    if (index == 2) {
+      await Navigator.of(context).push(SettingsScreen.route());
       return;
     }
     setState(() => _index = index);
@@ -71,6 +76,11 @@ class _HomeScreenState extends State<HomeScreen> {
           NavigationDestination(
             icon: const Icon(Icons.add_circle_outline),
             label: l10n.navAddExam,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+            label: l10n.navSettings,
           ),
         ],
       ),

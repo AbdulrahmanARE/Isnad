@@ -123,5 +123,14 @@
   "navMyExams": "امتحاناتي",
   "navAddExam": "ضيف امتحان",
   "homeEmptyTitle": "لسه مفيش امتحانات",
-  "homeEmptyBody": "أول ما تضيف امتحان هيظهر هنا مع مواده وأسئلته."
+  "homeEmptyBody": "أول ما تضيف امتحان هيظهر هنا مع مواده وأسئلته.",
+  "navSettings": "الإعدادات",
+  "settingsTitle": "الإعدادات",
+  "settingsTheme": "المظهر",
+  "settingsThemeSystem": "زي الجهاز",
+  "settingsThemeLight": "فاتح",
+  "settingsThemeDark": "غامق",
+  "settingsLanguage": "اللغة",
+  "settingsLanguageArabic": "عربي",
+  "settingsLanguageEnglish": "English"
 }

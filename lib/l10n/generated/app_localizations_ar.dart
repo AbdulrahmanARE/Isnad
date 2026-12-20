@@ -186,4 +186,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeEmptyBody => 'أول ما تضيف امتحان هيظهر هنا مع مواده وأسئلته.';
+
+  @override
+  String get navSettings => 'الإعدادات';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsTheme => 'المظهر';
+
+  @override
+  String get settingsThemeSystem => 'زي الجهاز';
+
+  @override
+  String get settingsThemeLight => 'فاتح';
+
+  @override
+  String get settingsThemeDark => 'غامق';
+
+  @override
+  String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsLanguageArabic => 'عربي';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
 }
