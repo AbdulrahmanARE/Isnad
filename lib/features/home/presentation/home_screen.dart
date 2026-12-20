@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
@@ -15,13 +18,13 @@ class HomeScreen extends StatelessWidget {
             children: [
               const Spacer(),
               Text(
-                'إسناد',
+                l10n.appTitle,
                 style: theme.textTheme.displaySmall
                     ?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 12),
               Text(
-                'امتحانات من مصادرك، وكل إجابة وراها دليل.',
+                l10n.homeTagline,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -32,13 +35,11 @@ class HomeScreen extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('الاستيراد هيتبني في الخطوة الجاية'),
-                      ),
+                      SnackBar(content: Text(l10n.homeImportComingSoon)),
                     );
                   },
                   icon: const Icon(Icons.upload_file),
-                  label: const Text('استورد امتحان'),
+                  label: Text(l10n.homeImportExam),
                 ),
               ),
               const SizedBox(height: 12),
