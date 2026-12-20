@@ -105,6 +105,26 @@ void main() {
     expect(find.text('Which one is continuous?'), findsOneWidget);
   });
 
+  testWidgets('the last question finishes into the result screen', (
+    WidgetTester tester,
+  ) async {
+    await pumpRun(tester);
+
+    await tester.tap(find.text('Temperature'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
+
+    // On the last question the next button is the finish button.
+    expect(find.text('التالي'), findsNothing);
+    await tester.tap(find.text('إنهاء الامتحان'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('النتيجة'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget);
+  });
+
   testWidgets('shows the hint only when asked', (WidgetTester tester) async {
     await pumpRun(tester);
 

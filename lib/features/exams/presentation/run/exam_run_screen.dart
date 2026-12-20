@@ -75,7 +75,11 @@ class ExamRunScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                _BottomBar(state: state, cubit: cubit),
+                _BottomBar(
+                  state: state,
+                  cubit: cubit,
+                  onFinish: () => _finish(context, state),
+                ),
               ],
             ),
           ),
@@ -374,10 +378,15 @@ class _Badge extends StatelessWidget {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.state, required this.cubit});
+  const _BottomBar({
+    required this.state,
+    required this.cubit,
+    required this.onFinish,
+  });
 
   final ExamRunState state;
   final ExamRunCubit cubit;
+  final VoidCallback onFinish;
 
   @override
   Widget build(BuildContext context) {
@@ -396,10 +405,18 @@ class _BottomBar extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: FilledButton(
-              onPressed: isLast ? null : cubit.next,
-              child: Text(l10n.runNext),
-            ),
+            // On the last question the next step is the result, not another
+            // question, so the button becomes the finish button.
+            child: isLast
+                ? FilledButton.icon(
+                    onPressed: onFinish,
+                    icon: const Icon(Icons.flag_outlined, size: 18),
+                    label: Text(l10n.runFinish),
+                  )
+                : FilledButton(
+                    onPressed: cubit.next,
+                    child: Text(l10n.runNext),
+                  ),
           ),
         ],
       ),
