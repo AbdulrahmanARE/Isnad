@@ -104,4 +104,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String importIssueQuestionNumber(String number) {
     return 'Question $number';
   }
+
+  @override
+  String get importTitle => 'Import an exam';
+
+  @override
+  String get importModeFile => 'From a file';
+
+  @override
+  String get importModePaste => 'Paste text';
+
+  @override
+  String get importPickFile => 'Choose a JSON file';
+
+  @override
+  String get importPasteLabel => 'JSON text';
+
+  @override
+  String get importPasteHint => 'Paste the exam here';
+
+  @override
+  String get importChecking => 'Checking…';
+
+  @override
+  String get importErrors => 'Errors';
+
+  @override
+  String get importWarnings => 'Warnings';
+
+  @override
+  String get importReady => 'The file is valid and ready to save';
+
+  @override
+  String get importSave => 'Save the exam';
+
+  @override
+  String get importSaved => 'The exam is saved';
+
+  @override
+  String importQuestionCount(int count) {
+    return '$count questions';
+  }
+
+  @override
+  String get importNoIssues => 'No problems found';
+
+  @override
+  String get importCopyPrompt => 'Copy the prompt';
+
+  @override
+  String get importPromptCopied => 'Prompt copied';
 }

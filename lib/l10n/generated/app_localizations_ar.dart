@@ -100,4 +100,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String importIssueQuestionNumber(String number) {
     return 'سؤال $number';
   }
+
+  @override
+  String get importTitle => 'استيراد امتحان';
+
+  @override
+  String get importModeFile => 'من ملف';
+
+  @override
+  String get importModePaste => 'لصق نص';
+
+  @override
+  String get importPickFile => 'اختار ملف JSON';
+
+  @override
+  String get importPasteLabel => 'نص الـJSON';
+
+  @override
+  String get importPasteHint => 'الصق الامتحان هنا';
+
+  @override
+  String get importChecking => 'بيتحقق...';
+
+  @override
+  String get importErrors => 'أخطاء';
+
+  @override
+  String get importWarnings => 'تحذيرات';
+
+  @override
+  String get importReady => 'الملف سليم وجاهز للحفظ';
+
+  @override
+  String get importSave => 'احفظ الامتحان';
+
+  @override
+  String get importSaved => 'الامتحان اتحفظ';
+
+  @override
+  String importQuestionCount(int count) {
+    return '$count سؤال';
+  }
+
+  @override
+  String get importNoIssues => 'مفيش أي مشاكل';
+
+  @override
+  String get importCopyPrompt => 'انسخ الـPrompt';
+
+  @override
+  String get importPromptCopied => 'الـPrompt اتنسخ';
 }

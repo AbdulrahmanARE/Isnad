@@ -1,0 +1,109 @@
+import 'dart:convert';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:isnad/core/database/app_database.dart';
+import 'package:isnad/features/exams/data/exam_repository.dart';
+import 'package:isnad/features/exams/domain/exam_parser.dart';
+import 'package:isnad/features/exams/presentation/import/import_exam_cubit.dart';
+import 'package:isnad/features/exams/presentation/import/import_exam_screen.dart';
+import 'package:isnad/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+Map<String, dynamic> examJson() {
+  return <String, dynamic>{
+    'schemaVersion': '1.0',
+    'exam': {
+      'title': 'Chapter 1 practice',
+      'subject': {'name': 'Modeling and Simulation', 'code': 'CS316'},
+      'language': 'mixed',
+      'sources': <dynamic>[],
+      'questions': <dynamic>[
+        {
+          'id': 'q_001',
+          'type': 'mcq',
+          'question': 'Which one is a continuous variable?',
+          'options': <dynamic>[
+            {'id': 'a', 'text': 'Number of customers'},
+            {'id': 'b', 'text': 'Temperature'},
+          ],
+          'correctAnswer': {
+            'type': 'single',
+            'optionIds': <String>['b'],
+          },
+          'explanation': 'الحرارة متغير مستمر.',
+        },
+      ],
+    },
+  };
+}
+
+void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  late AppDatabase database;
+  late ImportExamCubit cubit;
+
+  setUp(() async {
+    database = await AppDatabase.open(path: inMemoryDatabasePath);
+    cubit = ImportExamCubit(const ExamParser(), ExamRepository(database));
+  });
+
+  tearDown(() async {
+    await cubit.close();
+    await database.close();
+  });
+
+  Future<void> pumpScreen(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<ImportExamCubit>.value(
+          value: cubit,
+          child: const ImportExamScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('opens on the import screen with both input modes', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(tester);
+
+    expect(find.text('استيراد امتحان'), findsOneWidget);
+    expect(find.text('من ملف'), findsOneWidget);
+    expect(find.text('لصق نص'), findsOneWidget);
+  });
+
+  testWidgets('shows the exam summary and the save button for a valid file', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(tester);
+
+    cubit.parseText(jsonEncode(examJson()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chapter 1 practice'), findsOneWidget);
+    expect(find.text('احفظ الامتحان'), findsOneWidget);
+  });
+
+  testWidgets('shows the error instead of a save button for a broken file', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(tester);
+
+    cubit.parseText('not json at all');
+    await tester.pumpAndSettle();
+
+    expect(find.text('أخطاء (1)'), findsOneWidget);
+    expect(find.text('احفظ الامتحان'), findsNothing);
+  });
+}

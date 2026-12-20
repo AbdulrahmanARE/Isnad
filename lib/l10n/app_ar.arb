@@ -89,5 +89,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "importTitle": "استيراد امتحان",
+  "importModeFile": "من ملف",
+  "importModePaste": "لصق نص",
+  "importPickFile": "اختار ملف JSON",
+  "importPasteLabel": "نص الـJSON",
+  "importPasteHint": "الصق الامتحان هنا",
+  "importChecking": "بيتحقق...",
+  "importErrors": "أخطاء",
+  "importWarnings": "تحذيرات",
+  "importReady": "الملف سليم وجاهز للحفظ",
+  "importSave": "احفظ الامتحان",
+  "importSaved": "الامتحان اتحفظ",
+  "importQuestionCount": "{count} سؤال",
+  "@importQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoIssues": "مفيش أي مشاكل",
+  "importCopyPrompt": "انسخ الـPrompt",
+  "importPromptCopied": "الـPrompt اتنسخ"
 }

@@ -89,5 +89,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "importTitle": "Import an exam",
+  "importModeFile": "From a file",
+  "importModePaste": "Paste text",
+  "importPickFile": "Choose a JSON file",
+  "importPasteLabel": "JSON text",
+  "importPasteHint": "Paste the exam here",
+  "importChecking": "Checking…",
+  "importErrors": "Errors",
+  "importWarnings": "Warnings",
+  "importReady": "The file is valid and ready to save",
+  "importSave": "Save the exam",
+  "importSaved": "The exam is saved",
+  "importQuestionCount": "{count} questions",
+  "@importQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoIssues": "No problems found",
+  "importCopyPrompt": "Copy the prompt",
+  "importPromptCopied": "Prompt copied"
 }

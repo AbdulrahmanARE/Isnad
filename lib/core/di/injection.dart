@@ -1,9 +1,24 @@
 import 'package:get_it/get_it.dart';
 
+import '../../features/exams/data/exam_repository.dart';
+import '../../features/exams/domain/exam_parser.dart';
+import '../../features/exams/presentation/import/import_exam_cubit.dart';
+import '../database/app_database.dart';
+
 final GetIt getIt = GetIt.instance;
 
 /// Every repository, data source and cubit is registered here as its layer
 /// lands, so nothing in the app reaches for a concrete implementation directly.
 Future<void> setupInjection() async {
-  // Filled in step by step with the features.
+  final AppDatabase database = await AppDatabase.open();
+
+  getIt
+    ..registerSingleton<AppDatabase>(database)
+    ..registerLazySingleton<ExamRepository>(
+      () => ExamRepository(getIt<AppDatabase>()),
+    )
+    ..registerLazySingleton<ExamParser>(() => const ExamParser())
+    ..registerFactory<ImportExamCubit>(
+      () => ImportExamCubit(getIt<ExamParser>(), getIt<ExamRepository>()),
+    );
 }

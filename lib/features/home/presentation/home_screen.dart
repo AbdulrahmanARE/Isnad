@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../exams/presentation/import/import_exam_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -33,11 +34,8 @@ class HomeScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.homeImportComingSoon)),
-                    );
-                  },
+                  onPressed: () =>
+                      Navigator.of(context).push(ImportExamScreen.route()),
                   icon: const Icon(Icons.upload_file),
                   label: Text(l10n.homeImportExam),
                 ),
