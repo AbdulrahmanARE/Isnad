@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:isnad/core/json/json_field_exception.dart';
 import 'package:isnad/features/exams/domain/models/question.dart';
 import 'package:isnad/features/exams/domain/models/source_evidence.dart';
 
@@ -84,11 +85,13 @@ void main() {
           },
         }),
         throwsA(
-          isA<FormatException>().having(
-            (FormatException error) => error.message,
-            'message',
-            contains('id'),
-          ),
+          isA<JsonFieldException>()
+              .having((JsonFieldException e) => e.fullPath, 'field', 'id')
+              .having(
+                (JsonFieldException e) => e.problem,
+                'problem',
+                JsonFieldProblem.missing,
+              ),
         ),
       );
     });
@@ -105,7 +108,7 @@ void main() {
             'optionIds': ['a'],
           },
         }),
-        throwsA(isA<FormatException>()),
+        throwsA(isA<JsonFieldException>()),
       );
     });
 
@@ -125,10 +128,10 @@ void main() {
           },
         }),
         throwsA(
-          isA<FormatException>().having(
-            (FormatException error) => error.message,
-            'message',
-            contains('options[1].id'),
+          isA<JsonFieldException>().having(
+            (JsonFieldException error) => error.fullPath,
+            'field',
+            'options[1].id',
           ),
         ),
       );

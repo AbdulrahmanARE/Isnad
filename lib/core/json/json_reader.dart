@@ -1,15 +1,35 @@
 /// Small readers used by every `fromJson` in the app.
 ///
-/// They throw a [FormatException] that names the exact field, so the import
+/// They throw a [JsonFieldException] that names the exact field, so the import
 /// screen can point at the problem instead of saying "invalid file".
 library;
 
+import 'json_field_exception.dart';
+
 String readString(Map<String, dynamic> json, String key, {String path = ''}) {
   final Object? value = json[key];
-  if (value is String && value.trim().isNotEmpty) {
-    return value;
+  if (value == null) {
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.missing,
+      path: path,
+    );
   }
-  throw FormatException('${_prefix(path)}$key must be a non-empty string');
+  if (value is! String) {
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.wrongType,
+      path: path,
+    );
+  }
+  if (value.trim().isEmpty) {
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.empty,
+      path: path,
+    );
+  }
+  return value;
 }
 
 String? readOptionalString(
@@ -22,7 +42,11 @@ String? readOptionalString(
     return null;
   }
   if (value is! String) {
-    throw FormatException('${_prefix(path)}$key must be a string or null');
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.wrongType,
+      path: path,
+    );
   }
   return value;
 }
@@ -33,10 +57,21 @@ Map<String, dynamic> readMap(
   String path = '',
 }) {
   final Object? value = json[key];
-  if (value is Map<String, dynamic>) {
-    return value;
+  if (value == null) {
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.missing,
+      path: path,
+    );
   }
-  throw FormatException('${_prefix(path)}$key must be an object');
+  if (value is! Map<String, dynamic>) {
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.wrongType,
+      path: path,
+    );
+  }
+  return value;
 }
 
 Map<String, dynamic>? readOptionalMap(
@@ -49,7 +84,11 @@ Map<String, dynamic>? readOptionalMap(
     return null;
   }
   if (value is! Map<String, dynamic>) {
-    throw FormatException('${_prefix(path)}$key must be an object or null');
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.wrongType,
+      path: path,
+    );
   }
   return value;
 }
@@ -60,10 +99,21 @@ List<dynamic> readList(
   String path = '',
 }) {
   final Object? value = json[key];
-  if (value is List<dynamic>) {
-    return value;
+  if (value == null) {
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.missing,
+      path: path,
+    );
   }
-  throw FormatException('${_prefix(path)}$key must be a list');
+  if (value is! List<dynamic>) {
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.wrongType,
+      path: path,
+    );
+  }
+  return value;
 }
 
 int? readOptionalInt(
@@ -76,9 +126,11 @@ int? readOptionalInt(
     return null;
   }
   if (value is! int) {
-    throw FormatException('${_prefix(path)}$key must be a whole number or null');
+    throw JsonFieldException(
+      field: key,
+      problem: JsonFieldProblem.wrongType,
+      path: path,
+    );
   }
   return value;
 }
-
-String _prefix(String path) => path.isEmpty ? '' : '$path.';

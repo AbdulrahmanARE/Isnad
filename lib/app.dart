@@ -17,7 +17,14 @@ class IsnadApp extends StatelessWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       locale: const Locale('ar'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // The Material delegates come from material_ui itself, the same package
+      // the widgets come from. Taking them from flutter_localizations instead
+      // loads a different MaterialLocalizations type, and every AppBar fails at
+      // runtime with "No MaterialLocalizations found".
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: const HomeScreen(),
     );

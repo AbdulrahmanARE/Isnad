@@ -20,4 +20,134 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeImportComingSoon => 'الاستيراد هيتبني في الخطوة الجاية';
+
+  @override
+  String get importIssueInvalidJson => 'النص ده مش JSON صالح.';
+
+  @override
+  String importIssueUnsupportedSchemaVersion(String version, String supported) {
+    return 'نسخة الملف $version غير مدعومة. التطبيق بيقرأ نسخة $supported.';
+  }
+
+  @override
+  String get importIssueMissingExam => 'الملف مفيهوش امتحان.';
+
+  @override
+  String get importIssueMissingTitle => 'الامتحان مفيهوش عنوان.';
+
+  @override
+  String get importIssueMissingSubject => 'الامتحان مفيهوش مادة.';
+
+  @override
+  String get importIssueEmptyQuestions => 'الامتحان مفيهوش أي سؤال.';
+
+  @override
+  String get importIssueQuestionNotObject => 'السؤال ده مش object صالح.';
+
+  @override
+  String importIssueFieldMissing(String field) {
+    return 'الحقل $field ناقص.';
+  }
+
+  @override
+  String importIssueFieldWrongType(String field) {
+    return 'الحقل $field نوعه غلط.';
+  }
+
+  @override
+  String importIssueFieldEmpty(String field) {
+    return 'الحقل $field فاضي.';
+  }
+
+  @override
+  String importIssueDuplicateQuestionId(String id) {
+    return 'فيه سؤال تاني بنفس المعرف $id.';
+  }
+
+  @override
+  String importIssueDuplicateOptionId(String id) {
+    return 'الاختيار $id متكرر جوه نفس السؤال.';
+  }
+
+  @override
+  String get importIssueTooFewOptions =>
+      'السؤال لازم يكون فيه اختيارين على الأقل.';
+
+  @override
+  String get importIssueInvalidTrueFalseOptions =>
+      'سؤال صح/غلط لازم يكون فيه اختيارين بمعرفين true و false.';
+
+  @override
+  String get importIssueMissingCorrectAnswer => 'مفيش إجابة صحيحة محددة.';
+
+  @override
+  String importIssueCorrectAnswerNotInOptions(String id) {
+    return 'الإجابة $id مش موجودة في اختيارات السؤال.';
+  }
+
+  @override
+  String get importIssueMissingExplanation => 'السؤال ده مفيهوش شرح.';
+
+  @override
+  String get importIssueUnsupportedAnswer => 'الإجابة دي مش مدعومة بمصدر.';
+
+  @override
+  String importIssueUnknownSourceReference(String id) {
+    return 'المرجع $id مش موجود في قائمة مصادر الامتحان.';
+  }
+
+  @override
+  String importIssueQuestionNumber(String number) {
+    return 'سؤال $number';
+  }
+
+  @override
+  String get importTitle => 'استيراد امتحان';
+
+  @override
+  String get importModeFile => 'من ملف';
+
+  @override
+  String get importModePaste => 'لصق نص';
+
+  @override
+  String get importPickFile => 'اختار ملف JSON';
+
+  @override
+  String get importPasteLabel => 'نص الـJSON';
+
+  @override
+  String get importPasteHint => 'الصق الامتحان هنا';
+
+  @override
+  String get importChecking => 'بيتحقق...';
+
+  @override
+  String get importErrors => 'أخطاء';
+
+  @override
+  String get importWarnings => 'تحذيرات';
+
+  @override
+  String get importReady => 'الملف سليم وجاهز للحفظ';
+
+  @override
+  String get importSave => 'احفظ الامتحان';
+
+  @override
+  String get importSaved => 'الامتحان اتحفظ';
+
+  @override
+  String importQuestionCount(int count) {
+    return '$count سؤال';
+  }
+
+  @override
+  String get importNoIssues => 'مفيش أي مشاكل';
+
+  @override
+  String get importCopyPrompt => 'انسخ الـPrompt';
+
+  @override
+  String get importPromptCopied => 'الـPrompt اتنسخ';
 }

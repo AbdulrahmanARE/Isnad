@@ -3,5 +3,114 @@
   "appTitle": "Isnad",
   "homeTagline": "Exams from your own material, with a source behind every answer.",
   "homeImportExam": "Import an exam",
-  "homeImportComingSoon": "Import lands in the next step"
+  "homeImportComingSoon": "Import lands in the next step",
+  "importIssueInvalidJson": "The text is not valid JSON.",
+  "importIssueUnsupportedSchemaVersion": "Unsupported file version {version}. This app reads version {supported}.",
+  "importIssueMissingExam": "The file has no exam in it.",
+  "importIssueMissingTitle": "The exam has no title.",
+  "importIssueMissingSubject": "The exam has no subject.",
+  "importIssueEmptyQuestions": "The exam has no questions.",
+  "importIssueQuestionNotObject": "This question is not a valid object.",
+  "importIssueFieldMissing": "The field {field} is missing.",
+  "importIssueFieldWrongType": "The field {field} has the wrong type.",
+  "importIssueFieldEmpty": "The field {field} is empty.",
+  "importIssueDuplicateQuestionId": "Another question already uses the id {id}.",
+  "importIssueDuplicateOptionId": "The option {id} appears twice in this question.",
+  "importIssueTooFewOptions": "A question needs at least two options.",
+  "importIssueInvalidTrueFalseOptions": "A true/false question needs two options with the ids true and false.",
+  "importIssueMissingCorrectAnswer": "No correct answer is marked.",
+  "importIssueCorrectAnswerNotInOptions": "The answer {id} is not one of the question options.",
+  "importIssueMissingExplanation": "This question has no explanation.",
+  "importIssueUnsupportedAnswer": "This answer is not backed by a source.",
+  "importIssueUnknownSourceReference": "The source {id} is not in the exam source list.",
+  "importIssueQuestionNumber": "Question {number}",
+  "@importIssueUnsupportedSchemaVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "supported": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueFieldMissing": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueFieldWrongType": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueFieldEmpty": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueDuplicateQuestionId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueDuplicateOptionId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueCorrectAnswerNotInOptions": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueUnknownSourceReference": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "importTitle": "Import an exam",
+  "importModeFile": "From a file",
+  "importModePaste": "Paste text",
+  "importPickFile": "Choose a JSON file",
+  "importPasteLabel": "JSON text",
+  "importPasteHint": "Paste the exam here",
+  "importChecking": "Checking…",
+  "importErrors": "Errors",
+  "importWarnings": "Warnings",
+  "importReady": "The file is valid and ready to save",
+  "importSave": "Save the exam",
+  "importSaved": "The exam is saved",
+  "importQuestionCount": "{count} questions",
+  "@importQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoIssues": "No problems found",
+  "importCopyPrompt": "Copy the prompt",
+  "importPromptCopied": "Prompt copied"
 }

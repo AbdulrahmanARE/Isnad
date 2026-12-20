@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -118,6 +121,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import lands in the next step'**
   String get homeImportComingSoon;
+
+  /// No description provided for @importIssueInvalidJson.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is not valid JSON.'**
+  String get importIssueInvalidJson;
+
+  /// No description provided for @importIssueUnsupportedSchemaVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported file version {version}. This app reads version {supported}.'**
+  String importIssueUnsupportedSchemaVersion(String version, String supported);
+
+  /// No description provided for @importIssueMissingExam.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has no exam in it.'**
+  String get importIssueMissingExam;
+
+  /// No description provided for @importIssueMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam has no title.'**
+  String get importIssueMissingTitle;
+
+  /// No description provided for @importIssueMissingSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam has no subject.'**
+  String get importIssueMissingSubject;
+
+  /// No description provided for @importIssueEmptyQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam has no questions.'**
+  String get importIssueEmptyQuestions;
+
+  /// No description provided for @importIssueQuestionNotObject.
+  ///
+  /// In en, this message translates to:
+  /// **'This question is not a valid object.'**
+  String get importIssueQuestionNotObject;
+
+  /// No description provided for @importIssueFieldMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The field {field} is missing.'**
+  String importIssueFieldMissing(String field);
+
+  /// No description provided for @importIssueFieldWrongType.
+  ///
+  /// In en, this message translates to:
+  /// **'The field {field} has the wrong type.'**
+  String importIssueFieldWrongType(String field);
+
+  /// No description provided for @importIssueFieldEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The field {field} is empty.'**
+  String importIssueFieldEmpty(String field);
+
+  /// No description provided for @importIssueDuplicateQuestionId.
+  ///
+  /// In en, this message translates to:
+  /// **'Another question already uses the id {id}.'**
+  String importIssueDuplicateQuestionId(String id);
+
+  /// No description provided for @importIssueDuplicateOptionId.
+  ///
+  /// In en, this message translates to:
+  /// **'The option {id} appears twice in this question.'**
+  String importIssueDuplicateOptionId(String id);
+
+  /// No description provided for @importIssueTooFewOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'A question needs at least two options.'**
+  String get importIssueTooFewOptions;
+
+  /// No description provided for @importIssueInvalidTrueFalseOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'A true/false question needs two options with the ids true and false.'**
+  String get importIssueInvalidTrueFalseOptions;
+
+  /// No description provided for @importIssueMissingCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No correct answer is marked.'**
+  String get importIssueMissingCorrectAnswer;
+
+  /// No description provided for @importIssueCorrectAnswerNotInOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer {id} is not one of the question options.'**
+  String importIssueCorrectAnswerNotInOptions(String id);
+
+  /// No description provided for @importIssueMissingExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This question has no explanation.'**
+  String get importIssueMissingExplanation;
+
+  /// No description provided for @importIssueUnsupportedAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'This answer is not backed by a source.'**
+  String get importIssueUnsupportedAnswer;
+
+  /// No description provided for @importIssueUnknownSourceReference.
+  ///
+  /// In en, this message translates to:
+  /// **'The source {id} is not in the exam source list.'**
+  String importIssueUnknownSourceReference(String id);
+
+  /// No description provided for @importIssueQuestionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number}'**
+  String importIssueQuestionNumber(String number);
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import an exam'**
+  String get importTitle;
+
+  /// No description provided for @importModeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'From a file'**
+  String get importModeFile;
+
+  /// No description provided for @importModePaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste text'**
+  String get importModePaste;
+
+  /// No description provided for @importPickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JSON file'**
+  String get importPickFile;
+
+  /// No description provided for @importPasteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON text'**
+  String get importPasteLabel;
+
+  /// No description provided for @importPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the exam here'**
+  String get importPasteHint;
+
+  /// No description provided for @importChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get importChecking;
+
+  /// No description provided for @importErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors'**
+  String get importErrors;
+
+  /// No description provided for @importWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get importWarnings;
+
+  /// No description provided for @importReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is valid and ready to save'**
+  String get importReady;
+
+  /// No description provided for @importSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the exam'**
+  String get importSave;
+
+  /// No description provided for @importSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam is saved'**
+  String get importSaved;
+
+  /// No description provided for @importQuestionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String importQuestionCount(int count);
+
+  /// No description provided for @importNoIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems found'**
+  String get importNoIssues;
+
+  /// No description provided for @importCopyPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the prompt'**
+  String get importCopyPrompt;
+
+  /// No description provided for @importPromptCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt copied'**
+  String get importPromptCopied;
 }
 
 class _AppLocalizationsDelegate

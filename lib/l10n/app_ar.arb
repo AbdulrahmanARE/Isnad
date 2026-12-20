@@ -3,5 +3,114 @@
   "appTitle": "إسناد",
   "homeTagline": "امتحانات من مصادرك، وكل إجابة وراها دليل.",
   "homeImportExam": "استورد امتحان",
-  "homeImportComingSoon": "الاستيراد هيتبني في الخطوة الجاية"
+  "homeImportComingSoon": "الاستيراد هيتبني في الخطوة الجاية",
+  "importIssueInvalidJson": "النص ده مش JSON صالح.",
+  "importIssueUnsupportedSchemaVersion": "نسخة الملف {version} غير مدعومة. التطبيق بيقرأ نسخة {supported}.",
+  "importIssueMissingExam": "الملف مفيهوش امتحان.",
+  "importIssueMissingTitle": "الامتحان مفيهوش عنوان.",
+  "importIssueMissingSubject": "الامتحان مفيهوش مادة.",
+  "importIssueEmptyQuestions": "الامتحان مفيهوش أي سؤال.",
+  "importIssueQuestionNotObject": "السؤال ده مش object صالح.",
+  "importIssueFieldMissing": "الحقل {field} ناقص.",
+  "importIssueFieldWrongType": "الحقل {field} نوعه غلط.",
+  "importIssueFieldEmpty": "الحقل {field} فاضي.",
+  "importIssueDuplicateQuestionId": "فيه سؤال تاني بنفس المعرف {id}.",
+  "importIssueDuplicateOptionId": "الاختيار {id} متكرر جوه نفس السؤال.",
+  "importIssueTooFewOptions": "السؤال لازم يكون فيه اختيارين على الأقل.",
+  "importIssueInvalidTrueFalseOptions": "سؤال صح/غلط لازم يكون فيه اختيارين بمعرفين true و false.",
+  "importIssueMissingCorrectAnswer": "مفيش إجابة صحيحة محددة.",
+  "importIssueCorrectAnswerNotInOptions": "الإجابة {id} مش موجودة في اختيارات السؤال.",
+  "importIssueMissingExplanation": "السؤال ده مفيهوش شرح.",
+  "importIssueUnsupportedAnswer": "الإجابة دي مش مدعومة بمصدر.",
+  "importIssueUnknownSourceReference": "المرجع {id} مش موجود في قائمة مصادر الامتحان.",
+  "importIssueQuestionNumber": "سؤال {number}",
+  "@importIssueUnsupportedSchemaVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "supported": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueFieldMissing": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueFieldWrongType": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueFieldEmpty": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueDuplicateQuestionId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueDuplicateOptionId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueCorrectAnswerNotInOptions": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueUnknownSourceReference": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@importIssueQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "importTitle": "استيراد امتحان",
+  "importModeFile": "من ملف",
+  "importModePaste": "لصق نص",
+  "importPickFile": "اختار ملف JSON",
+  "importPasteLabel": "نص الـJSON",
+  "importPasteHint": "الصق الامتحان هنا",
+  "importChecking": "بيتحقق...",
+  "importErrors": "أخطاء",
+  "importWarnings": "تحذيرات",
+  "importReady": "الملف سليم وجاهز للحفظ",
+  "importSave": "احفظ الامتحان",
+  "importSaved": "الامتحان اتحفظ",
+  "importQuestionCount": "{count} سؤال",
+  "@importQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoIssues": "مفيش أي مشاكل",
+  "importCopyPrompt": "انسخ الـPrompt",
+  "importPromptCopied": "الـPrompt اتنسخ"
 }
