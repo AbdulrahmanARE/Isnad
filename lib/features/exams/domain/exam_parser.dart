@@ -1,0 +1,378 @@
+import '../../../core/json/json_reader.dart';
+import 'models/exam.dart';
+import 'models/exam_issue.dart';
+import 'models/question.dart';
+import 'models/source_evidence.dart';
+
+/// The outcome of reading an exam file: the exam when it is usable, and every
+/// problem found on the way. A file with any error never becomes an [Exam], so
+/// a half-broken file cannot reach the database.
+class ExamParseResult {
+  const ExamParseResult({required this.issues, this.exam});
+
+  final Exam? exam;
+  final List<ExamIssue> issues;
+
+  List<ExamIssue> get errors =>
+      issues.where((ExamIssue issue) => issue.isError).toList(growable: false);
+
+  List<ExamIssue> get warnings =>
+      issues.where((ExamIssue issue) => !issue.isError).toList(growable: false);
+
+  bool get hasErrors => issues.any((ExamIssue issue) => issue.isError);
+
+  bool get isImportable => exam != null && !hasErrors;
+}
+
+class ExamParser {
+  const ExamParser();
+
+  static const String supportedSchemaVersion = '1.0';
+
+  ExamParseResult parse(Object? raw) {
+    final List<ExamIssue> issues = <ExamIssue>[];
+
+    final Map<String, dynamic>? root = _asMap(raw);
+    if (root == null) {
+      return ExamParseResult(
+        issues: <ExamIssue>[
+          const ExamIssue.error(
+            path: '',
+            message: 'الملف لازم يكون JSON object فيه schemaVersion و exam.',
+          ),
+        ],
+      );
+    }
+
+    final Object? version = root['schemaVersion'];
+    if (version != supportedSchemaVersion) {
+      issues.add(
+        ExamIssue.error(
+          path: 'schemaVersion',
+          message: 'نسخة التنسيق غير مدعومة. المتوقع $supportedSchemaVersion '
+              'ووجد ${version ?? "لا شيء"}.',
+        ),
+      );
+      return ExamParseResult(issues: issues);
+    }
+
+    final Map<String, dynamic>? examJson = _asMap(root['exam']);
+    if (examJson == null) {
+      issues.add(
+        const ExamIssue.error(path: 'exam', message: 'الملف مفيهوش exam.'),
+      );
+      return ExamParseResult(issues: issues);
+    }
+
+    final String title = _readTitle(examJson, issues);
+    final ExamSubject? subject = _readSubject(examJson, issues);
+    final ExamLanguage language = _readLanguage(examJson, issues);
+    final List<ExamSource> sources = _readSources(examJson, issues);
+    final Set<String> sourceIds =
+        sources.map((ExamSource source) => source.id).toSet();
+
+    final List<dynamic> questionsJson =
+        _asList(examJson['questions']) ?? const <dynamic>[];
+    if (questionsJson.isEmpty) {
+      issues.add(
+        const ExamIssue.error(
+          path: 'exam.questions',
+          message: 'الامتحان مفيهوش أي سؤال.',
+        ),
+      );
+    }
+
+    final List<Question> questions = <Question>[];
+    final Set<String> seenIds = <String>{};
+
+    for (var index = 0; index < questionsJson.length; index++) {
+      final String path = 'exam.questions[$index]';
+      final Map<String, dynamic>? questionJson = _asMap(questionsJson[index]);
+      if (questionJson == null) {
+        issues.add(
+          ExamIssue.error(path: path, message: 'السؤال لازم يكون object.'),
+        );
+        continue;
+      }
+
+      final Question question;
+      try {
+        question = Question.fromJson(questionJson, path: path);
+      } on FormatException catch (error) {
+        issues.add(
+          ExamIssue.error(
+            path: path,
+            message: error.message,
+            questionIndex: index,
+            questionId: questionJson['id'] is String
+                ? questionJson['id'] as String
+                : null,
+          ),
+        );
+        continue;
+      }
+
+      _checkQuestion(
+        question: question,
+        index: index,
+        path: path,
+        sourceIds: sourceIds,
+        seenIds: seenIds,
+        issues: issues,
+      );
+      questions.add(question);
+    }
+
+    if (issues.any((ExamIssue issue) => issue.isError)) {
+      return ExamParseResult(issues: issues);
+    }
+
+    return ExamParseResult(
+      issues: issues,
+      exam: Exam(
+        title: title,
+        description: _asString(examJson['description']),
+        subject: subject!,
+        language: language,
+        sources: List<ExamSource>.unmodifiable(sources),
+        questions: List<Question>.unmodifiable(questions),
+      ),
+    );
+  }
+
+  void _checkQuestion({
+    required Question question,
+    required int index,
+    required String path,
+    required Set<String> sourceIds,
+    required Set<String> seenIds,
+    required List<ExamIssue> issues,
+  }) {
+    final String questionId = question.id;
+
+    if (!seenIds.add(questionId)) {
+      issues.add(
+        ExamIssue.error(
+          path: '$path.id',
+          message: 'فيه سؤال تاني بنفس المعرف "$questionId".',
+          questionIndex: index,
+          questionId: questionId,
+        ),
+      );
+    }
+
+    final Set<String> optionIds = <String>{};
+    for (var optionIndex = 0;
+        optionIndex < question.options.length;
+        optionIndex++) {
+      final String optionId = question.options[optionIndex].id;
+      if (!optionIds.add(optionId)) {
+        issues.add(
+          ExamIssue.error(
+            path: '$path.options[$optionIndex].id',
+            message: 'الاختيار "$optionId" متكرر جوه نفس السؤال.',
+            questionIndex: index,
+            questionId: questionId,
+          ),
+        );
+      }
+    }
+
+    if (question.options.length < 2) {
+      issues.add(
+        ExamIssue.error(
+          path: '$path.options',
+          message: 'السؤال لازم يكون فيه اختيارين على الأقل.',
+          questionIndex: index,
+          questionId: questionId,
+        ),
+      );
+    }
+
+    if (question.type == QuestionType.tf &&
+        !(question.options.length == 2 &&
+            optionIds.containsAll(<String>['true', 'false']))) {
+      issues.add(
+        ExamIssue.error(
+          path: '$path.options',
+          message: 'سؤال صح/غلط لازم يكون فيه اختيارين بمعرفين true و false.',
+          questionIndex: index,
+          questionId: questionId,
+        ),
+      );
+    }
+
+    if (question.correctOptionIds.isEmpty) {
+      issues.add(
+        ExamIssue.error(
+          path: '$path.correctAnswer.optionIds',
+          message: 'مفيش إجابة صحيحة محددة.',
+          questionIndex: index,
+          questionId: questionId,
+        ),
+      );
+    }
+
+    for (final String correctId in question.correctOptionIds) {
+      if (!optionIds.contains(correctId)) {
+        issues.add(
+          ExamIssue.error(
+            path: '$path.correctAnswer.optionIds',
+            message: 'الإجابة "$correctId" مش موجودة في اختيارات السؤال.',
+            questionIndex: index,
+            questionId: questionId,
+          ),
+        );
+      }
+    }
+
+    if (_isBlank(question.explanation)) {
+      issues.add(
+        ExamIssue.warning(
+          path: '$path.explanation',
+          message: 'مفيش شرح للإجابة.',
+          questionIndex: index,
+          questionId: questionId,
+        ),
+      );
+    }
+
+    final SourceEvidence? evidence = question.sourceEvidence;
+    if (evidence == null) {
+      return;
+    }
+    if (evidence.status == EvidenceStatus.notFound) {
+      issues.add(
+        ExamIssue.warning(
+          path: '$path.sourceEvidence.status',
+          message: 'الإجابة مش مدعومة بمصدر.',
+          questionIndex: index,
+          questionId: questionId,
+        ),
+      );
+    }
+    for (final SourceReference reference in evidence.references) {
+      if (!sourceIds.contains(reference.sourceId)) {
+        issues.add(
+          ExamIssue.warning(
+            path: '$path.sourceEvidence.references',
+            message: 'المرجع "${reference.sourceId}" مش موجود في قائمة '
+                'مصادر الامتحان.',
+            questionIndex: index,
+            questionId: questionId,
+          ),
+        );
+      }
+    }
+  }
+
+  String _readTitle(Map<String, dynamic> examJson, List<ExamIssue> issues) {
+    try {
+      return readString(examJson, 'title', path: 'exam');
+    } on FormatException catch (error) {
+      issues.add(ExamIssue.error(path: 'exam.title', message: error.message));
+      return '';
+    }
+  }
+
+  ExamSubject? _readSubject(
+    Map<String, dynamic> examJson,
+    List<ExamIssue> issues,
+  ) {
+    final Map<String, dynamic>? subjectJson = _asMap(examJson['subject']);
+    if (subjectJson == null) {
+      issues.add(
+        const ExamIssue.error(path: 'exam.subject', message: 'المادة مطلوبة.'),
+      );
+      return null;
+    }
+    try {
+      return ExamSubject(
+        name: readString(subjectJson, 'name', path: 'exam.subject'),
+        code: readOptionalString(subjectJson, 'code', path: 'exam.subject'),
+      );
+    } on FormatException catch (error) {
+      issues.add(ExamIssue.error(path: 'exam.subject', message: error.message));
+      return null;
+    }
+  }
+
+  ExamLanguage _readLanguage(
+    Map<String, dynamic> examJson,
+    List<ExamIssue> issues,
+  ) {
+    final String? value = _asString(examJson['language']);
+    if (value == null) {
+      issues.add(
+        const ExamIssue.warning(
+          path: 'exam.language',
+          message: 'لغة الامتحان مش محددة، هتتحسب mixed.',
+        ),
+      );
+      return ExamLanguage.mixed;
+    }
+    try {
+      return ExamLanguage.fromJson(value);
+    } on FormatException {
+      issues.add(
+        ExamIssue.warning(
+          path: 'exam.language',
+          message: 'اللغة "$value" مش معروفة، هتتحسب mixed.',
+        ),
+      );
+      return ExamLanguage.mixed;
+    }
+  }
+
+  List<ExamSource> _readSources(
+    Map<String, dynamic> examJson,
+    List<ExamIssue> issues,
+  ) {
+    final List<dynamic> raw = _asList(examJson['sources']) ?? const <dynamic>[];
+    final List<ExamSource> sources = <ExamSource>[];
+    for (var index = 0; index < raw.length; index++) {
+      final Map<String, dynamic>? sourceJson = _asMap(raw[index]);
+      if (sourceJson == null) {
+        issues.add(
+          ExamIssue.warning(
+            path: 'exam.sources[$index]',
+            message: 'المصدر ده مش object وتم تجاهله.',
+          ),
+        );
+        continue;
+      }
+      try {
+        sources.add(
+          ExamSource.fromJson(sourceJson, path: 'exam.sources[$index]'),
+        );
+      } on FormatException catch (error) {
+        issues.add(
+          ExamIssue.warning(
+            path: 'exam.sources[$index]',
+            message: error.message,
+          ),
+        );
+      }
+    }
+    return sources;
+  }
+
+  static Map<String, dynamic>? _asMap(Object? value) {
+    if (value is Map<String, dynamic>) {
+      return value;
+    }
+    if (value is Map) {
+      return value.map(
+        (Object? key, Object? item) => MapEntry<String, dynamic>('$key', item),
+      );
+    }
+    return null;
+  }
+
+  static List<dynamic>? _asList(Object? value) => value is List ? value : null;
+
+  static String? _asString(Object? value) =>
+      value is String && value.trim().isNotEmpty ? value : null;
+
+  static bool _isBlank(String? value) => value == null || value.trim().isEmpty;
+}
