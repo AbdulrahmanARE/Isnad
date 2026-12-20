@@ -132,5 +132,14 @@
   "settingsThemeDark": "غامق",
   "settingsLanguage": "اللغة",
   "settingsLanguageArabic": "عربي",
-  "settingsLanguageEnglish": "English"
+  "settingsLanguageEnglish": "English",
+  "examListError": "معرفتش أحمّل الامتحانات",
+  "examListRetry": "جرب تاني",
+  "examDetailTitle": "الامتحان",
+  "examDetailNotFound": "الامتحان مش موجود",
+  "examDetailExplanation": "الشرح",
+  "examDetailSource": "المصدر",
+  "examDetailEvidenceSupported": "مدعوم بالمصدر",
+  "examDetailEvidenceInferred": "مستنتج من المصدر",
+  "examDetailEvidenceNotFound": "مش موجود في المصدر"
 }

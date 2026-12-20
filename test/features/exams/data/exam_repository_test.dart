@@ -63,7 +63,7 @@ Exam buildExam({String title = 'Chapter 1 practice'}) {
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
+    databaseFactory = databaseFactoryFfiNoIsolate;
   });
 
   late AppDatabase database;

@@ -42,7 +42,7 @@ Map<String, dynamic> examJson() {
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
+    databaseFactory = databaseFactoryFfiNoIsolate;
   });
 
   late AppDatabase database;

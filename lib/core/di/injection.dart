@@ -2,7 +2,9 @@ import 'package:get_it/get_it.dart';
 
 import '../../features/exams/data/exam_repository.dart';
 import '../../features/exams/domain/exam_parser.dart';
+import '../../features/exams/presentation/detail/exam_detail_cubit.dart';
 import '../../features/exams/presentation/import/import_exam_cubit.dart';
+import '../../features/exams/presentation/list/exam_list_cubit.dart';
 import '../database/app_database.dart';
 
 final GetIt getIt = GetIt.instance;
@@ -20,5 +22,11 @@ Future<void> setupInjection() async {
     ..registerLazySingleton<ExamParser>(() => const ExamParser())
     ..registerFactory<ImportExamCubit>(
       () => ImportExamCubit(getIt<ExamParser>(), getIt<ExamRepository>()),
+    )
+    ..registerFactory<ExamListCubit>(
+      () => ExamListCubit(getIt<ExamRepository>()),
+    )
+    ..registerFactoryParam<ExamDetailCubit, int, void>(
+      (int examId, void _) => ExamDetailCubit(getIt<ExamRepository>(), examId),
     );
 }

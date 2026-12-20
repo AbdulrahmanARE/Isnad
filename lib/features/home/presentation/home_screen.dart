@@ -1,7 +1,11 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../exams/presentation/import/import_exam_screen.dart';
+import '../../exams/presentation/list/exam_list_cubit.dart';
+import '../../exams/presentation/list/exam_list_view.dart';
 import '../../settings/presentation/settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -13,10 +17,19 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
+  late final ExamListCubit _examList = getIt<ExamListCubit>()..load();
+
+  @override
+  void dispose() {
+    _examList.close();
+    super.dispose();
+  }
 
   Future<void> _onDestination(int index) async {
     if (index == 1) {
       await Navigator.of(context).push(ImportExamScreen.route());
+      // A saved import must show up in the list straight away.
+      await _examList.load();
       return;
     }
     if (index == 2) {
@@ -29,60 +42,32 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  Icons.library_books_outlined,
-                  size: 56,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.homeEmptyTitle,
-                  style: theme.textTheme.titleLarge,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.homeEmptyBody,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+    return BlocProvider<ExamListCubit>.value(
+      value: _examList,
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.appTitle)),
+        body: const ExamListView(),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: _onDestination,
+          destinations: <NavigationDestination>[
+            NavigationDestination(
+              icon: const Icon(Icons.library_books_outlined),
+              selectedIcon: const Icon(Icons.library_books),
+              label: l10n.navMyExams,
             ),
-          ),
+            NavigationDestination(
+              icon: const Icon(Icons.add_circle_outline),
+              label: l10n.navAddExam,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: l10n.navSettings,
+            ),
+          ],
         ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _onDestination,
-        destinations: <NavigationDestination>[
-          NavigationDestination(
-            icon: const Icon(Icons.library_books_outlined),
-            selectedIcon: const Icon(Icons.library_books),
-            label: l10n.navMyExams,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.add_circle_outline),
-            label: l10n.navAddExam,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings),
-            label: l10n.navSettings,
-          ),
-        ],
       ),
     );
   }

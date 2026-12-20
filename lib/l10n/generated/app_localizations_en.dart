@@ -218,4 +218,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get examListError => 'Could not load your exams';
+
+  @override
+  String get examListRetry => 'Try again';
+
+  @override
+  String get examDetailTitle => 'Exam';
+
+  @override
+  String get examDetailNotFound => 'That exam is gone';
+
+  @override
+  String get examDetailExplanation => 'Explanation';
+
+  @override
+  String get examDetailSource => 'Source';
+
+  @override
+  String get examDetailEvidenceSupported => 'Supported by the source';
+
+  @override
+  String get examDetailEvidenceInferred => 'Inferred from the source';
+
+  @override
+  String get examDetailEvidenceNotFound => 'Not found in the source';
 }
