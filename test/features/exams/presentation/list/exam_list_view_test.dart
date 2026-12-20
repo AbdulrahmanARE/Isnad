@@ -1,0 +1,97 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:isnad/core/database/app_database.dart';
+import 'package:isnad/features/exams/data/exam_repository.dart';
+import 'package:isnad/features/exams/domain/models/exam.dart';
+import 'package:isnad/features/exams/domain/models/question.dart';
+import 'package:isnad/features/exams/domain/models/question_option.dart';
+import 'package:isnad/features/exams/presentation/list/exam_list_cubit.dart';
+import 'package:isnad/features/exams/presentation/list/exam_list_view.dart';
+import 'package:isnad/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+Exam buildExam({String title = 'Chapter 1 practice'}) {
+  return Exam(
+    title: title,
+    subject: const ExamSubject(name: 'Modeling and Simulation', code: 'CS316'),
+    language: ExamLanguage.mixed,
+    sources: const <ExamSource>[],
+    questions: <Question>[
+      Question(
+        id: 'q_001',
+        type: QuestionType.mcq,
+        text: 'Which one is a continuous variable?',
+        options: const <QuestionOption>[
+          QuestionOption(id: 'a', text: 'Number of customers'),
+          QuestionOption(id: 'b', text: 'Temperature'),
+        ],
+        correctOptionIds: const <String>['b'],
+        explanation: 'الحرارة متغير مستمر.',
+      ),
+    ],
+  );
+}
+
+void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfiNoIsolate;
+  });
+
+  late AppDatabase database;
+  late ExamRepository repository;
+  late ExamListCubit cubit;
+
+  setUp(() async {
+    database = await AppDatabase.open(path: inMemoryDatabasePath);
+    repository = ExamRepository(database);
+    cubit = ExamListCubit(repository);
+  });
+
+  tearDown(() async {
+    await cubit.close();
+    await database.close();
+  });
+
+  Future<void> pumpList(WidgetTester tester) async {
+    // Load first: the loading spinner never settles, so pumpAndSettle would
+    // hang if the list were still loading when the frame is pumped.
+    await cubit.load();
+    await tester.pumpWidget(
+      BlocProvider<ExamListCubit>.value(
+        value: cubit,
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: ExamListView()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the empty state when nothing is imported', (
+    WidgetTester tester,
+  ) async {
+    await pumpList(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('لسه مفيش امتحانات'), findsOneWidget);
+  });
+
+  testWidgets('lists a saved exam with its subject and question count', (
+    WidgetTester tester,
+  ) async {
+    await repository.saveExam(buildExam());
+    await pumpList(tester);
+
+    expect(find.text('Chapter 1 practice'), findsOneWidget);
+    expect(find.textContaining('Modeling and Simulation'), findsOneWidget);
+    expect(find.textContaining('1 سؤال'), findsOneWidget);
+  });
+}

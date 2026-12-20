@@ -213,4 +213,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get examListError => 'معرفتش أحمّل الامتحانات';
+
+  @override
+  String get examListRetry => 'جرب تاني';
+
+  @override
+  String get examDetailTitle => 'الامتحان';
+
+  @override
+  String get examDetailNotFound => 'الامتحان مش موجود';
+
+  @override
+  String get examDetailExplanation => 'الشرح';
+
+  @override
+  String get examDetailSource => 'المصدر';
+
+  @override
+  String get examDetailEvidenceSupported => 'مدعوم بالمصدر';
+
+  @override
+  String get examDetailEvidenceInferred => 'مستنتج من المصدر';
+
+  @override
+  String get examDetailEvidenceNotFound => 'مش موجود في المصدر';
 }

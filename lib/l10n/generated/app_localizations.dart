@@ -457,6 +457,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English'**
   String get settingsLanguageEnglish;
+
+  /// No description provided for @examListError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your exams'**
+  String get examListError;
+
+  /// No description provided for @examListRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get examListRetry;
+
+  /// No description provided for @examDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam'**
+  String get examDetailTitle;
+
+  /// No description provided for @examDetailNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That exam is gone'**
+  String get examDetailNotFound;
+
+  /// No description provided for @examDetailExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get examDetailExplanation;
+
+  /// No description provided for @examDetailSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get examDetailSource;
+
+  /// No description provided for @examDetailEvidenceSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported by the source'**
+  String get examDetailEvidenceSupported;
+
+  /// No description provided for @examDetailEvidenceInferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Inferred from the source'**
+  String get examDetailEvidenceInferred;
+
+  /// No description provided for @examDetailEvidenceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found in the source'**
+  String get examDetailEvidenceNotFound;
 }
 
 class _AppLocalizationsDelegate

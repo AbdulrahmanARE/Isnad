@@ -132,5 +132,14 @@
   "settingsThemeDark": "Dark",
   "settingsLanguage": "Language",
   "settingsLanguageArabic": "عربي",
-  "settingsLanguageEnglish": "English"
+  "settingsLanguageEnglish": "English",
+  "examListError": "Could not load your exams",
+  "examListRetry": "Try again",
+  "examDetailTitle": "Exam",
+  "examDetailNotFound": "That exam is gone",
+  "examDetailExplanation": "Explanation",
+  "examDetailSource": "Source",
+  "examDetailEvidenceSupported": "Supported by the source",
+  "examDetailEvidenceInferred": "Inferred from the source",
+  "examDetailEvidenceNotFound": "Not found in the source"
 }
