@@ -141,5 +141,75 @@
   "examDetailSource": "Source",
   "examDetailEvidenceSupported": "Supported by the source",
   "examDetailEvidenceInferred": "Inferred from the source",
-  "examDetailEvidenceNotFound": "Not found in the source"
+  "examDetailEvidenceNotFound": "Not found in the source",
+  "runSettingsTitle": "Exam settings",
+  "runSettingsIntro": "Set the exam up before you start.",
+  "runTypeTitle": "Question type",
+  "runTypeAll": "All together",
+  "runTypeMcq": "Multiple choice only",
+  "runTypeTf": "True / false only",
+  "runOrderTitle": "Question order",
+  "runOrderOriginal": "Original order",
+  "runOrderRandom": "Random",
+  "runOptionsOrderTitle": "Option order",
+  "runOptionsOrderOriginal": "Original order",
+  "runOptionsOrderRandom": "Random",
+  "runCountTitle": "How many questions",
+  "runStart": "Start the exam",
+  "runQuestionOf": "Question {current} of {total}",
+  "@runQuestionOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "runAnswered": "{answered} of {total} answered",
+  "@runAnswered": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "runHintShow": "Show the hint",
+  "runHintHide": "Hide the hint",
+  "runExplanation": "Explanation",
+  "runPrevious": "Previous",
+  "runNext": "Next",
+  "runFinish": "Finish",
+  "runGrid": "Question grid",
+  "resultTitle": "Result",
+  "resultPercent": "Score",
+  "resultCorrect": "Correct",
+  "resultWrong": "Wrong",
+  "resultUnanswered": "Unanswered",
+  "resultByType": "How you did by question type",
+  "resultMcq": "Multiple choice",
+  "resultTf": "True / false",
+  "resultReviewWrong": "Review the wrong answers",
+  "resultRestart": "Run it again with the same settings",
+  "runCountAll": "All ({count})",
+  "@runCountAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "runCountValue": "{count} questions",
+  "@runCountValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "runReadAll": "Read every question and answer"
 }

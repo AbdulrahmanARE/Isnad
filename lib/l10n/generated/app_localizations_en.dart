@@ -245,4 +245,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get examDetailEvidenceNotFound => 'Not found in the source';
+
+  @override
+  String get runSettingsTitle => 'Exam settings';
+
+  @override
+  String get runSettingsIntro => 'Set the exam up before you start.';
+
+  @override
+  String get runTypeTitle => 'Question type';
+
+  @override
+  String get runTypeAll => 'All together';
+
+  @override
+  String get runTypeMcq => 'Multiple choice only';
+
+  @override
+  String get runTypeTf => 'True / false only';
+
+  @override
+  String get runOrderTitle => 'Question order';
+
+  @override
+  String get runOrderOriginal => 'Original order';
+
+  @override
+  String get runOrderRandom => 'Random';
+
+  @override
+  String get runOptionsOrderTitle => 'Option order';
+
+  @override
+  String get runOptionsOrderOriginal => 'Original order';
+
+  @override
+  String get runOptionsOrderRandom => 'Random';
+
+  @override
+  String get runCountTitle => 'How many questions';
+
+  @override
+  String get runStart => 'Start the exam';
+
+  @override
+  String runQuestionOf(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String runAnswered(int answered, int total) {
+    return '$answered of $total answered';
+  }
+
+  @override
+  String get runHintShow => 'Show the hint';
+
+  @override
+  String get runHintHide => 'Hide the hint';
+
+  @override
+  String get runExplanation => 'Explanation';
+
+  @override
+  String get runPrevious => 'Previous';
+
+  @override
+  String get runNext => 'Next';
+
+  @override
+  String get runFinish => 'Finish';
+
+  @override
+  String get runGrid => 'Question grid';
+
+  @override
+  String get resultTitle => 'Result';
+
+  @override
+  String get resultPercent => 'Score';
+
+  @override
+  String get resultCorrect => 'Correct';
+
+  @override
+  String get resultWrong => 'Wrong';
+
+  @override
+  String get resultUnanswered => 'Unanswered';
+
+  @override
+  String get resultByType => 'How you did by question type';
+
+  @override
+  String get resultMcq => 'Multiple choice';
+
+  @override
+  String get resultTf => 'True / false';
+
+  @override
+  String get resultReviewWrong => 'Review the wrong answers';
+
+  @override
+  String get resultRestart => 'Run it again with the same settings';
+
+  @override
+  String runCountAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String runCountValue(int count) {
+    return '$count questions';
+  }
+
+  @override
+  String get runReadAll => 'Read every question and answer';
 }

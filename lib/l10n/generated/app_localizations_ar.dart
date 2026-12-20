@@ -240,4 +240,120 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get examDetailEvidenceNotFound => 'مش موجود في المصدر';
+
+  @override
+  String get runSettingsTitle => 'إعداد الامتحان';
+
+  @override
+  String get runSettingsIntro => 'اضبط الامتحان قبل ما تبدأ.';
+
+  @override
+  String get runTypeTitle => 'نوع الأسئلة';
+
+  @override
+  String get runTypeAll => 'الكل مع بعض';
+
+  @override
+  String get runTypeMcq => 'أسئلة MCQ بس';
+
+  @override
+  String get runTypeTf => 'أسئلة صح وغلط بس';
+
+  @override
+  String get runOrderTitle => 'ترتيب الأسئلة';
+
+  @override
+  String get runOrderOriginal => 'بالترتيب الأصلي';
+
+  @override
+  String get runOrderRandom => 'عشوائي';
+
+  @override
+  String get runOptionsOrderTitle => 'ترتيب الاختيارات';
+
+  @override
+  String get runOptionsOrderOriginal => 'بالترتيب الأصلي';
+
+  @override
+  String get runOptionsOrderRandom => 'عشوائي';
+
+  @override
+  String get runCountTitle => 'عدد الأسئلة';
+
+  @override
+  String get runStart => 'ابدأ الامتحان';
+
+  @override
+  String runQuestionOf(int current, int total) {
+    return 'سؤال $current من $total';
+  }
+
+  @override
+  String runAnswered(int answered, int total) {
+    return 'تمت الإجابة على $answered من $total';
+  }
+
+  @override
+  String get runHintShow => 'عرض التلميح';
+
+  @override
+  String get runHintHide => 'إخفاء التلميح';
+
+  @override
+  String get runExplanation => 'الشرح';
+
+  @override
+  String get runPrevious => 'السابق';
+
+  @override
+  String get runNext => 'التالي';
+
+  @override
+  String get runFinish => 'إنهاء الامتحان';
+
+  @override
+  String get runGrid => 'شبكة الأسئلة';
+
+  @override
+  String get resultTitle => 'النتيجة';
+
+  @override
+  String get resultPercent => 'النسبة المئوية';
+
+  @override
+  String get resultCorrect => 'صح';
+
+  @override
+  String get resultWrong => 'غلط';
+
+  @override
+  String get resultUnanswered => 'ما اتحلتش';
+
+  @override
+  String get resultByType => 'الأداء حسب نوع الأسئلة';
+
+  @override
+  String get resultMcq => 'أسئلة MCQ';
+
+  @override
+  String get resultTf => 'أسئلة صح وغلط';
+
+  @override
+  String get resultReviewWrong => 'مراجعة الأسئلة الخاطئة';
+
+  @override
+  String get resultRestart => 'إعادة الامتحان بنفس الإعدادات';
+
+  @override
+  String runCountAll(int count) {
+    return 'الكل ($count)';
+  }
+
+  @override
+  String runCountValue(int count) {
+    return '$count سؤال';
+  }
+
+  @override
+  String get runReadAll => 'اعرض كل الأسئلة والإجابات';
 }
