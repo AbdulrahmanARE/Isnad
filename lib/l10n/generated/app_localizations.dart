@@ -118,6 +118,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import lands in the next step'**
   String get homeImportComingSoon;
+
+  /// No description provided for @importIssueInvalidJson.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is not valid JSON.'**
+  String get importIssueInvalidJson;
+
+  /// No description provided for @importIssueUnsupportedSchemaVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported file version {version}. This app reads version {supported}.'**
+  String importIssueUnsupportedSchemaVersion(String version, String supported);
+
+  /// No description provided for @importIssueMissingExam.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has no exam in it.'**
+  String get importIssueMissingExam;
+
+  /// No description provided for @importIssueMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam has no title.'**
+  String get importIssueMissingTitle;
+
+  /// No description provided for @importIssueMissingSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam has no subject.'**
+  String get importIssueMissingSubject;
+
+  /// No description provided for @importIssueEmptyQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam has no questions.'**
+  String get importIssueEmptyQuestions;
+
+  /// No description provided for @importIssueQuestionNotObject.
+  ///
+  /// In en, this message translates to:
+  /// **'This question is not a valid object.'**
+  String get importIssueQuestionNotObject;
+
+  /// No description provided for @importIssueFieldMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The field {field} is missing.'**
+  String importIssueFieldMissing(String field);
+
+  /// No description provided for @importIssueFieldWrongType.
+  ///
+  /// In en, this message translates to:
+  /// **'The field {field} has the wrong type.'**
+  String importIssueFieldWrongType(String field);
+
+  /// No description provided for @importIssueFieldEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The field {field} is empty.'**
+  String importIssueFieldEmpty(String field);
+
+  /// No description provided for @importIssueDuplicateQuestionId.
+  ///
+  /// In en, this message translates to:
+  /// **'Another question already uses the id {id}.'**
+  String importIssueDuplicateQuestionId(String id);
+
+  /// No description provided for @importIssueDuplicateOptionId.
+  ///
+  /// In en, this message translates to:
+  /// **'The option {id} appears twice in this question.'**
+  String importIssueDuplicateOptionId(String id);
+
+  /// No description provided for @importIssueTooFewOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'A question needs at least two options.'**
+  String get importIssueTooFewOptions;
+
+  /// No description provided for @importIssueInvalidTrueFalseOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'A true/false question needs two options with the ids true and false.'**
+  String get importIssueInvalidTrueFalseOptions;
+
+  /// No description provided for @importIssueMissingCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No correct answer is marked.'**
+  String get importIssueMissingCorrectAnswer;
+
+  /// No description provided for @importIssueCorrectAnswerNotInOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer {id} is not one of the question options.'**
+  String importIssueCorrectAnswerNotInOptions(String id);
+
+  /// No description provided for @importIssueMissingExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This question has no explanation.'**
+  String get importIssueMissingExplanation;
+
+  /// No description provided for @importIssueUnsupportedAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'This answer is not backed by a source.'**
+  String get importIssueUnsupportedAnswer;
+
+  /// No description provided for @importIssueUnknownSourceReference.
+  ///
+  /// In en, this message translates to:
+  /// **'The source {id} is not in the exam source list.'**
+  String importIssueUnknownSourceReference(String id);
+
+  /// No description provided for @importIssueQuestionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number}'**
+  String importIssueQuestionNumber(String number);
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/json/json_field_exception.dart';
 import '../../../../core/json/json_reader.dart';
 
 enum EvidenceStatus {
@@ -16,7 +17,10 @@ enum EvidenceStatus {
       'supported' => EvidenceStatus.supported,
       'inferred' => EvidenceStatus.inferred,
       'not_found' => EvidenceStatus.notFound,
-      _ => throw FormatException('Unknown evidence status: $value'),
+      _ => throw JsonFieldException(
+          field: 'status',
+          problem: JsonFieldProblem.wrongType,
+        ),
     };
   }
 }

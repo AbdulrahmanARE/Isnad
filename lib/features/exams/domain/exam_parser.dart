@@ -1,3 +1,4 @@
+import '../../../core/json/json_field_exception.dart';
 import '../../../core/json/json_reader.dart';
 import 'models/exam.dart';
 import 'models/exam_issue.dart';
@@ -36,9 +37,10 @@ class ExamParser {
     if (root == null) {
       return ExamParseResult(
         issues: <ExamIssue>[
-          const ExamIssue.error(
+          const ExamIssue(
+            severity: ExamIssueSeverity.error,
+            code: ExamIssueCode.missingExam,
             path: '',
-            message: 'الملف لازم يكون JSON object فيه schemaVersion و exam.',
           ),
         ],
       );
@@ -47,10 +49,14 @@ class ExamParser {
     final Object? version = root['schemaVersion'];
     if (version != supportedSchemaVersion) {
       issues.add(
-        ExamIssue.error(
+        ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.unsupportedSchemaVersion,
           path: 'schemaVersion',
-          message: 'نسخة التنسيق غير مدعومة. المتوقع $supportedSchemaVersion '
-              'ووجد ${version ?? "لا شيء"}.',
+          params: <String, String>{
+            'version': '${version ?? ''}',
+            'supported': supportedSchemaVersion,
+          },
         ),
       );
       return ExamParseResult(issues: issues);
@@ -59,15 +65,19 @@ class ExamParser {
     final Map<String, dynamic>? examJson = _asMap(root['exam']);
     if (examJson == null) {
       issues.add(
-        const ExamIssue.error(path: 'exam', message: 'الملف مفيهوش exam.'),
+        const ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.missingExam,
+          path: 'exam',
+        ),
       );
       return ExamParseResult(issues: issues);
     }
 
     final String title = _readTitle(examJson, issues);
     final ExamSubject? subject = _readSubject(examJson, issues);
-    final ExamLanguage language = _readLanguage(examJson, issues);
-    final List<ExamSource> sources = _readSources(examJson, issues);
+    final ExamLanguage language = _readLanguage(examJson);
+    final List<ExamSource> sources = _readSources(examJson);
     final Set<String> sourceIds =
         sources.map((ExamSource source) => source.id).toSet();
 
@@ -75,9 +85,10 @@ class ExamParser {
         _asList(examJson['questions']) ?? const <dynamic>[];
     if (questionsJson.isEmpty) {
       issues.add(
-        const ExamIssue.error(
+        const ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.emptyQuestions,
           path: 'exam.questions',
-          message: 'الامتحان مفيهوش أي سؤال.',
         ),
       );
     }
@@ -90,7 +101,12 @@ class ExamParser {
       final Map<String, dynamic>? questionJson = _asMap(questionsJson[index]);
       if (questionJson == null) {
         issues.add(
-          ExamIssue.error(path: path, message: 'السؤال لازم يكون object.'),
+          ExamIssue(
+            severity: ExamIssueSeverity.error,
+            code: ExamIssueCode.questionNotObject,
+            path: path,
+            questionIndex: index,
+          ),
         );
         continue;
       }
@@ -98,11 +114,13 @@ class ExamParser {
       final Question question;
       try {
         question = Question.fromJson(questionJson, path: path);
-      } on FormatException catch (error) {
+      } on JsonFieldException catch (error) {
         issues.add(
-          ExamIssue.error(
-            path: path,
-            message: error.message,
+          ExamIssue(
+            severity: ExamIssueSeverity.error,
+            code: _codeFor(error.problem),
+            path: error.fullPath,
+            params: <String, String>{'field': error.fullPath},
             questionIndex: index,
             questionId: questionJson['id'] is String
                 ? questionJson['id'] as String
@@ -152,9 +170,11 @@ class ExamParser {
 
     if (!seenIds.add(questionId)) {
       issues.add(
-        ExamIssue.error(
+        ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.duplicateQuestionId,
           path: '$path.id',
-          message: 'فيه سؤال تاني بنفس المعرف "$questionId".',
+          params: <String, String>{'id': questionId},
           questionIndex: index,
           questionId: questionId,
         ),
@@ -168,9 +188,11 @@ class ExamParser {
       final String optionId = question.options[optionIndex].id;
       if (!optionIds.add(optionId)) {
         issues.add(
-          ExamIssue.error(
+          ExamIssue(
+            severity: ExamIssueSeverity.error,
+            code: ExamIssueCode.duplicateOptionId,
             path: '$path.options[$optionIndex].id',
-            message: 'الاختيار "$optionId" متكرر جوه نفس السؤال.',
+            params: <String, String>{'id': optionId},
             questionIndex: index,
             questionId: questionId,
           ),
@@ -180,9 +202,10 @@ class ExamParser {
 
     if (question.options.length < 2) {
       issues.add(
-        ExamIssue.error(
+        ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.tooFewOptions,
           path: '$path.options',
-          message: 'السؤال لازم يكون فيه اختيارين على الأقل.',
           questionIndex: index,
           questionId: questionId,
         ),
@@ -193,9 +216,10 @@ class ExamParser {
         !(question.options.length == 2 &&
             optionIds.containsAll(<String>['true', 'false']))) {
       issues.add(
-        ExamIssue.error(
+        ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.invalidTrueFalseOptions,
           path: '$path.options',
-          message: 'سؤال صح/غلط لازم يكون فيه اختيارين بمعرفين true و false.',
           questionIndex: index,
           questionId: questionId,
         ),
@@ -204,9 +228,10 @@ class ExamParser {
 
     if (question.correctOptionIds.isEmpty) {
       issues.add(
-        ExamIssue.error(
+        ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.missingCorrectAnswer,
           path: '$path.correctAnswer.optionIds',
-          message: 'مفيش إجابة صحيحة محددة.',
           questionIndex: index,
           questionId: questionId,
         ),
@@ -216,9 +241,11 @@ class ExamParser {
     for (final String correctId in question.correctOptionIds) {
       if (!optionIds.contains(correctId)) {
         issues.add(
-          ExamIssue.error(
+          ExamIssue(
+            severity: ExamIssueSeverity.error,
+            code: ExamIssueCode.correctAnswerNotInOptions,
             path: '$path.correctAnswer.optionIds',
-            message: 'الإجابة "$correctId" مش موجودة في اختيارات السؤال.',
+            params: <String, String>{'id': correctId},
             questionIndex: index,
             questionId: questionId,
           ),
@@ -228,9 +255,10 @@ class ExamParser {
 
     if (_isBlank(question.explanation)) {
       issues.add(
-        ExamIssue.warning(
+        ExamIssue(
+          severity: ExamIssueSeverity.warning,
+          code: ExamIssueCode.missingExplanation,
           path: '$path.explanation',
-          message: 'مفيش شرح للإجابة.',
           questionIndex: index,
           questionId: questionId,
         ),
@@ -243,9 +271,10 @@ class ExamParser {
     }
     if (evidence.status == EvidenceStatus.notFound) {
       issues.add(
-        ExamIssue.warning(
+        ExamIssue(
+          severity: ExamIssueSeverity.warning,
+          code: ExamIssueCode.unsupportedAnswer,
           path: '$path.sourceEvidence.status',
-          message: 'الإجابة مش مدعومة بمصدر.',
           questionIndex: index,
           questionId: questionId,
         ),
@@ -254,10 +283,11 @@ class ExamParser {
     for (final SourceReference reference in evidence.references) {
       if (!sourceIds.contains(reference.sourceId)) {
         issues.add(
-          ExamIssue.warning(
+          ExamIssue(
+            severity: ExamIssueSeverity.warning,
+            code: ExamIssueCode.unknownSourceReference,
             path: '$path.sourceEvidence.references',
-            message: 'المرجع "${reference.sourceId}" مش موجود في قائمة '
-                'مصادر الامتحان.',
+            params: <String, String>{'id': reference.sourceId},
             questionIndex: index,
             questionId: questionId,
           ),
@@ -269,8 +299,14 @@ class ExamParser {
   String _readTitle(Map<String, dynamic> examJson, List<ExamIssue> issues) {
     try {
       return readString(examJson, 'title', path: 'exam');
-    } on FormatException catch (error) {
-      issues.add(ExamIssue.error(path: 'exam.title', message: error.message));
+    } on JsonFieldException catch (error) {
+      issues.add(
+        ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.missingTitle,
+          path: error.fullPath,
+        ),
+      );
       return '';
     }
   }
@@ -282,7 +318,11 @@ class ExamParser {
     final Map<String, dynamic>? subjectJson = _asMap(examJson['subject']);
     if (subjectJson == null) {
       issues.add(
-        const ExamIssue.error(path: 'exam.subject', message: 'المادة مطلوبة.'),
+        const ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.missingSubject,
+          path: 'exam.subject',
+        ),
       );
       return null;
     }
@@ -291,70 +331,55 @@ class ExamParser {
         name: readString(subjectJson, 'name', path: 'exam.subject'),
         code: readOptionalString(subjectJson, 'code', path: 'exam.subject'),
       );
-    } on FormatException catch (error) {
-      issues.add(ExamIssue.error(path: 'exam.subject', message: error.message));
+    } on JsonFieldException catch (error) {
+      issues.add(
+        ExamIssue(
+          severity: ExamIssueSeverity.error,
+          code: ExamIssueCode.missingSubject,
+          path: error.fullPath,
+        ),
+      );
       return null;
     }
   }
 
-  ExamLanguage _readLanguage(
-    Map<String, dynamic> examJson,
-    List<ExamIssue> issues,
-  ) {
+  ExamLanguage _readLanguage(Map<String, dynamic> examJson) {
     final String? value = _asString(examJson['language']);
     if (value == null) {
-      issues.add(
-        const ExamIssue.warning(
-          path: 'exam.language',
-          message: 'لغة الامتحان مش محددة، هتتحسب mixed.',
-        ),
-      );
       return ExamLanguage.mixed;
     }
     try {
       return ExamLanguage.fromJson(value);
-    } on FormatException {
-      issues.add(
-        ExamIssue.warning(
-          path: 'exam.language',
-          message: 'اللغة "$value" مش معروفة، هتتحسب mixed.',
-        ),
-      );
+    } on JsonFieldException {
       return ExamLanguage.mixed;
     }
   }
 
-  List<ExamSource> _readSources(
-    Map<String, dynamic> examJson,
-    List<ExamIssue> issues,
-  ) {
+  List<ExamSource> _readSources(Map<String, dynamic> examJson) {
     final List<dynamic> raw = _asList(examJson['sources']) ?? const <dynamic>[];
     final List<ExamSource> sources = <ExamSource>[];
     for (var index = 0; index < raw.length; index++) {
       final Map<String, dynamic>? sourceJson = _asMap(raw[index]);
       if (sourceJson == null) {
-        issues.add(
-          ExamIssue.warning(
-            path: 'exam.sources[$index]',
-            message: 'المصدر ده مش object وتم تجاهله.',
-          ),
-        );
         continue;
       }
       try {
         sources.add(
           ExamSource.fromJson(sourceJson, path: 'exam.sources[$index]'),
         );
-      } on FormatException catch (error) {
-        issues.add(
-          ExamIssue.warning(
-            path: 'exam.sources[$index]',
-            message: error.message,
-          ),
-        );
+      } on JsonFieldException {
+        continue;
       }
     }
     return sources;
+  }
+
+  static ExamIssueCode _codeFor(JsonFieldProblem problem) {
+    return switch (problem) {
+      JsonFieldProblem.missing => ExamIssueCode.fieldMissing,
+      JsonFieldProblem.wrongType => ExamIssueCode.fieldWrongType,
+      JsonFieldProblem.empty => ExamIssueCode.fieldEmpty,
+    };
   }
 
   static Map<String, dynamic>? _asMap(Object? value) {

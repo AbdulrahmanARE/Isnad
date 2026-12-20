@@ -121,7 +121,8 @@ void main() {
     expect(issue.questionIndex, 0);
     expect(issue.questionId, 'q_001');
     expect(issue.path, 'exam.questions[0].correctAnswer.optionIds');
-    expect(issue.message, contains('"z"'));
+    expect(issue.code, ExamIssueCode.correctAnswerNotInOptions);
+    expect(issue.params['id'], 'z');
   });
 
   test('refuses two questions with the same id', () {

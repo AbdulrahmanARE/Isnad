@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/json/json_field_exception.dart';
 import '../../../../core/json/json_reader.dart';
 import 'question.dart';
 
@@ -17,7 +18,10 @@ enum ExamLanguage {
       'en' => ExamLanguage.english,
       'ar' => ExamLanguage.arabic,
       'mixed' => ExamLanguage.mixed,
-      _ => throw FormatException('Unknown exam language: $value'),
+      _ => throw JsonFieldException(
+          field: 'language',
+          problem: JsonFieldProblem.wrongType,
+        ),
     };
   }
 }

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/json/json_field_exception.dart';
 import '../../../../core/json/json_reader.dart';
 import 'question_option.dart';
 import 'source_evidence.dart';
@@ -16,7 +17,10 @@ enum QuestionType {
     return switch (value) {
       'mcq' => QuestionType.mcq,
       'tf' => QuestionType.tf,
-      _ => throw FormatException('Unknown question type: $value'),
+      _ => throw JsonFieldException(
+          field: 'type',
+          problem: JsonFieldProblem.wrongType,
+        ),
     };
   }
 }

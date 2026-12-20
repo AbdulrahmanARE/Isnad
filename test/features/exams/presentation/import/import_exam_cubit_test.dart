@@ -1,0 +1,118 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:isnad/core/database/app_database.dart';
+import 'package:isnad/features/exams/data/exam_repository.dart';
+import 'package:isnad/features/exams/domain/exam_parser.dart';
+import 'package:isnad/features/exams/domain/models/exam_issue.dart';
+import 'package:isnad/features/exams/presentation/import/import_exam_cubit.dart';
+import 'package:isnad/features/exams/presentation/import/import_exam_state.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+Map<String, dynamic> validExamJson() {
+  return <String, dynamic>{
+    'schemaVersion': '1.0',
+    'exam': {
+      'title': 'Chapter 1 practice',
+      'subject': {'name': 'Modeling and Simulation', 'code': 'CS316'},
+      'language': 'mixed',
+      'sources': <dynamic>[],
+      'questions': <dynamic>[
+        {
+          'id': 'q_001',
+          'type': 'mcq',
+          'question': 'Which one is a continuous variable?',
+          'options': <dynamic>[
+            {'id': 'a', 'text': 'Number of customers'},
+            {'id': 'b', 'text': 'Temperature'},
+          ],
+          'correctAnswer': {
+            'type': 'single',
+            'optionIds': <String>['b'],
+          },
+          'explanation': 'الحرارة متغير مستمر.',
+        },
+      ],
+    },
+  };
+}
+
+void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  late AppDatabase database;
+  late ExamRepository repository;
+  late ImportExamCubit cubit;
+
+  setUp(() async {
+    database = await AppDatabase.open(path: inMemoryDatabasePath);
+    repository = ExamRepository(database);
+    cubit = ImportExamCubit(const ExamParser(), repository);
+  });
+
+  tearDown(() async {
+    await cubit.close();
+    await database.close();
+  });
+
+  test('reads pasted text and marks it importable', () {
+    cubit.parseText(jsonEncode(validExamJson()));
+
+    expect(cubit.state.status, ImportExamStatus.ready);
+    expect(cubit.state.canImport, isTrue);
+    expect(cubit.state.result!.exam!.questions, hasLength(1));
+  });
+
+  test('reports text that is not json at all', () {
+    cubit.parseText('{ this is not json');
+
+    expect(cubit.state.status, ImportExamStatus.ready);
+    expect(cubit.state.canImport, isFalse);
+    expect(cubit.state.result!.errors.single.code, ExamIssueCode.invalidJson);
+  });
+
+  test('keeps a file with errors out of the database', () {
+    final Map<String, dynamic> json = validExamJson();
+    json['schemaVersion'] = '9.9';
+
+    cubit.parseText(jsonEncode(json));
+
+    expect(cubit.state.canImport, isFalse);
+    expect(
+      cubit.state.result!.errors.single.code,
+      ExamIssueCode.unsupportedSchemaVersion,
+    );
+  });
+
+  test('clears everything when the text is emptied', () {
+    cubit.parseText(jsonEncode(validExamJson()));
+    cubit.parseText('   ');
+
+    expect(cubit.state.status, ImportExamStatus.idle);
+    expect(cubit.state.result, isNull);
+  });
+
+  test('saving stores the exam and reports its id', () async {
+    cubit.parseText(jsonEncode(validExamJson()), sourceName: 'chapter1.json');
+
+    final bool saved = await cubit.save();
+
+    expect(saved, isTrue);
+    expect(cubit.state.status, ImportExamStatus.saved);
+    expect(cubit.state.savedExamId, isNotNull);
+    final List<dynamic> exams = await repository.listExams();
+    expect(exams, hasLength(1));
+  });
+
+  test('saving a broken file does nothing', () async {
+    cubit.parseText('nonsense');
+
+    final bool saved = await cubit.save();
+
+    expect(saved, isFalse);
+    expect(await repository.listExams(), isEmpty);
+  });
+}
