@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -337,6 +334,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prompt copied'**
   String get importPromptCopied;
+
+  /// No description provided for @promptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The prompt'**
+  String get promptTitle;
+
+  /// No description provided for @promptIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you copy, do these steps:'**
+  String get promptIntro;
+
+  /// No description provided for @promptCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get promptCopy;
+
+  /// No description provided for @promptCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get promptCopied;
+
+  /// No description provided for @promptStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the course files (slides, notes, the doctor\'s question files).'**
+  String get promptStep1;
+
+  /// No description provided for @promptStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Open any AI tool, upload the files together, then paste the prompt below and send it.'**
+  String get promptStep2;
+
+  /// No description provided for @promptStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back the JSON file it gives you and paste it, or upload it, on the import screen.'**
+  String get promptStep3;
 }
 
 class _AppLocalizationsDelegate
