@@ -184,7 +184,16 @@ class ExamRepository {
              e.title,
              e.subject_name,
              e.imported_at,
-             COUNT(q.id) AS question_count
+             COUNT(q.id) AS question_count,
+             (SELECT r.score_percent
+                FROM exam_runs r
+               WHERE r.exam_id = e.id AND r.finished_at IS NOT NULL
+               ORDER BY r.finished_at DESC, r.id DESC
+               LIMIT 1) AS last_score,
+             EXISTS(SELECT 1
+                      FROM exam_runs r
+                     WHERE r.exam_id = e.id AND r.finished_at IS NULL
+                   ) AS has_open_run
       FROM exams e
       LEFT JOIN questions q ON q.exam_id = e.id
       GROUP BY e.id
@@ -198,6 +207,8 @@ class ExamRepository {
         subjectName: row['subject_name']! as String,
         questionCount: (row['question_count'] as int?) ?? 0,
         importedAt: DateTime.parse(row['imported_at']! as String).toLocal(),
+        lastScorePercent: row['last_score'] as int?,
+        hasOpenRun: ((row['has_open_run'] as int?) ?? 0) == 1,
       );
     }).toList(growable: false);
   }

@@ -4,13 +4,13 @@ import 'package:sqflite/sqflite.dart';
 /// Owns the SQLite file and its schema.
 ///
 /// Version 1 holds imported exams, their questions, options and sources.
-/// Attempts arrive with the exam-run phase and get their own version bump.
+/// Version 2 adds exam runs: saved attempts with their answers and score.
 class AppDatabase {
   AppDatabase._(this.db);
 
   final Database db;
 
-  static const int schemaVersion = 1;
+  static const int schemaVersion = 2;
   static const String fileName = 'isnad.db';
 
   static Future<AppDatabase> open({String? path}) async {
@@ -21,6 +21,11 @@ class AppDatabase {
       version: schemaVersion,
       onConfigure: (Database db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (Database db, int version) => createSchema(db),
+      onUpgrade: (Database db, int oldVersion, int newVersion) async {
+        if (oldVersion < 2) {
+          await _createExamRuns(db);
+        }
+      },
     );
     return AppDatabase._(database);
   }
@@ -98,6 +103,35 @@ class AppDatabase {
     await db.execute(
       'CREATE INDEX idx_question_sources_question '
       'ON question_sources (question_id)',
+    );
+    await _createExamRuns(db);
+  }
+
+  /// A run is one attempt: which questions in which order, what was answered,
+  /// where the user stopped, and the score once they finish.
+  static Future<void> _createExamRuns(Database db) async {
+    await db.execute('''
+      CREATE TABLE exam_runs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        exam_id INTEGER NOT NULL,
+        filter TEXT NOT NULL,
+        shuffle_questions INTEGER NOT NULL,
+        shuffle_options INTEGER NOT NULL,
+        question_count INTEGER NOT NULL,
+        question_ids TEXT NOT NULL,
+        answers TEXT NOT NULL,
+        current_index INTEGER NOT NULL,
+        total INTEGER NOT NULL,
+        started_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        finished_at TEXT,
+        score_percent INTEGER,
+        correct_count INTEGER,
+        FOREIGN KEY (exam_id) REFERENCES exams (id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX idx_exam_runs_exam ON exam_runs (exam_id, finished_at)',
     );
   }
 

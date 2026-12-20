@@ -211,5 +211,28 @@
       }
     }
   },
-  "runReadAll": "اعرض كل الأسئلة والإجابات"
+  "runReadAll": "اعرض كل الأسئلة والإجابات",
+  "runResume": "كمل الامتحان",
+  "runNoOpenAttempt": "مفيش امتحان مفتوح تكملّه",
+  "runLastScore": "آخر نتيجة: {percent}%",
+  "@runLastScore": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "runResumeAction": "كمل",
+  "runStartNew": "ابدأ من الأول",
+  "runResumeProgress": "جاوبت {answered} من {total}",
+  "@runResumeProgress": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

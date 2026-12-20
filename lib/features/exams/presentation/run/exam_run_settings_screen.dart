@@ -176,6 +176,7 @@ class _SettingsBodyState extends State<_SettingsBody> {
                 : () => Navigator.of(context).push(
                       ExamRunScreen.route(
                         exam: widget.exam,
+                        examId: widget.examId,
                         config: RunConfig(
                           filter: _filter,
                           shuffleQuestions: _shuffleQuestions,

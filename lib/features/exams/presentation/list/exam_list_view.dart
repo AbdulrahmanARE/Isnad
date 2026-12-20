@@ -2,7 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../domain/models/exam_run.dart';
 import '../../domain/models/exam_summary.dart';
+import '../run/exam_run_screen.dart';
 import '../run/exam_run_settings_screen.dart';
 import 'exam_list_cubit.dart';
 import 'exam_list_state.dart';
@@ -27,16 +29,116 @@ class ExamListView extends StatelessWidget {
             ),
           ExamListStatus.ready when state.exams.isEmpty =>
             _EmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody),
-          ExamListStatus.ready => ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: state.exams.length,
-              separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 12),
-              itemBuilder: (BuildContext context, int index) {
-                return _ExamTile(exam: state.exams[index]);
-              },
-            ),
+          ExamListStatus.ready => _ExamListBody(state: state),
         };
       },
+    );
+  }
+}
+
+class _ExamListBody extends StatelessWidget {
+  const _ExamListBody({required this.state});
+
+  final ExamListState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final ExamRun? openRun = state.openRun;
+    final int headerCount = openRun == null ? 0 : 1;
+
+    return ListView.separated(
+      padding: const EdgeInsets.all(16),
+      itemCount: state.exams.length + headerCount,
+      separatorBuilder: (BuildContext context, int index) =>
+          const SizedBox(height: 12),
+      itemBuilder: (BuildContext context, int index) {
+        if (headerCount == 1 && index == 0) {
+          return _ContinueBanner(
+            run: openRun!,
+            examTitle: _titleOf(state, openRun.examId),
+          );
+        }
+        return _ExamTile(exam: state.exams[index - headerCount]);
+      },
+    );
+  }
+
+  String _titleOf(ExamListState state, int examId) {
+    for (final ExamSummary exam in state.exams) {
+      if (exam.id == examId) {
+        return exam.title;
+      }
+    }
+    return '';
+  }
+}
+
+/// The unfinished attempt, made impossible to miss: the whole card is in the
+/// primary colour and reads like a button that says "continue".
+class _ContinueBanner extends StatelessWidget {
+  const _ContinueBanner({required this.run, required this.examTitle});
+
+  final ExamRun run;
+  final String examTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final Color foreground = theme.colorScheme.onPrimary;
+
+    return Material(
+      color: theme.colorScheme.primary,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.of(context).push(
+          ExamRunScreen.resumeRoute(examId: run.examId),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: <Widget>[
+              Icon(Icons.play_circle_fill, color: foreground, size: 36),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.runResume,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (examTitle.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(
+                        examTitle,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: foreground,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.runResumeProgress(run.answers.length, run.total),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: foreground.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_forward, color: foreground),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -54,8 +156,12 @@ class _ExamTile extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
+        // An open attempt goes straight back to where it stopped; a finished
+        // one starts a new attempt from the settings screen.
         onTap: () => Navigator.of(context).push(
-          ExamRunSettingsScreen.route(examId: exam.id),
+          exam.hasOpenRun
+              ? ExamRunScreen.resumeRoute(examId: exam.id)
+              : ExamRunSettingsScreen.route(examId: exam.id),
         ),
         title: Text(
           exam.title,
@@ -63,14 +169,34 @@ class _ExamTile extends StatelessWidget {
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            '${exam.subjectName} · ${l10n.importQuestionCount(exam.questionCount)}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                '${exam.subjectName} · '
+                '${l10n.importQuestionCount(exam.questionCount)}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              if (exam.lastScorePercent != null)
+                Text(
+                  l10n.runLastScore(exam.lastScorePercent!),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+            ],
           ),
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: exam.hasOpenRun
+            ? TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  ExamRunScreen.resumeRoute(examId: exam.id),
+                ),
+                child: Text(l10n.runResumeAction),
+              )
+            : const Icon(Icons.chevron_right),
       ),
     );
   }

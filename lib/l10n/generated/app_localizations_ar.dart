@@ -356,4 +356,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get runReadAll => 'اعرض كل الأسئلة والإجابات';
+
+  @override
+  String get runResume => 'كمل الامتحان';
+
+  @override
+  String get runNoOpenAttempt => 'مفيش امتحان مفتوح تكملّه';
+
+  @override
+  String runLastScore(int percent) {
+    return 'آخر نتيجة: $percent%';
+  }
+
+  @override
+  String get runResumeAction => 'كمل';
+
+  @override
+  String get runStartNew => 'ابدأ من الأول';
+
+  @override
+  String runResumeProgress(int answered, int total) {
+    return 'جاوبت $answered من $total';
+  }
 }
