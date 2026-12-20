@@ -159,12 +159,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promptTitle => 'The prompt';
 
   @override
-  String get promptIntro =>
-      'Copy this exactly as it is and send it with your course files to any AI tool.';
+  String get promptIntro => 'Before you copy, do these steps:';
 
   @override
   String get promptCopy => 'Copy';
 
   @override
   String get promptCopied => 'Copied';
+
+  @override
+  String get promptStep1 =>
+      'Download the course files (slides, notes, the doctor\'s question files).';
+
+  @override
+  String get promptStep2 =>
+      'Open any AI tool, upload the files together, then paste the prompt below and send it.';
+
+  @override
+  String get promptStep3 =>
+      'Bring back the JSON file it gives you and paste it, or upload it, on the import screen.';
 }

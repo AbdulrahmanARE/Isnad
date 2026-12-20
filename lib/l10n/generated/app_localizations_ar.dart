@@ -155,12 +155,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get promptTitle => 'البرومبت';
 
   @override
-  String get promptIntro =>
-      'انسخ ده زي ما هو وابعته مع ملفات المادة لأي أداة AI.';
+  String get promptIntro => 'قبل ما تنسخ، اعمل الخطوات دي:';
 
   @override
   String get promptCopy => 'انسخ';
 
   @override
   String get promptCopied => 'اتنسخ';
+
+  @override
+  String get promptStep1 =>
+      'نزّل ملفات المادة (السلايدات والملزمة وملفات أسئلة الدكتور).';
+
+  @override
+  String get promptStep2 =>
+      'افتح أي أداة AI، ارفع الملفات مع بعض، وبعدين الصق البرومبت اللي تحت وابعته.';
+
+  @override
+  String get promptStep3 =>
+      'خد ملف الـ JSON اللي هيرجعلك والزقه أو ارفعه في شاشة الاستيراد.';
 }
