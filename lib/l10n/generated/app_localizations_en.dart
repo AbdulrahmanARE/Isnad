@@ -154,4 +154,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPromptCopied => 'Prompt copied';
+
+  @override
+  String get promptTitle => 'The prompt';
+
+  @override
+  String get promptIntro =>
+      'Copy this exactly as it is and send it with your course files to any AI tool.';
+
+  @override
+  String get promptCopy => 'Copy';
+
+  @override
+  String get promptCopied => 'Copied';
 }

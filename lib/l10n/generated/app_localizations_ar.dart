@@ -150,4 +150,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importPromptCopied => 'الـPrompt اتنسخ';
+
+  @override
+  String get promptTitle => 'البرومبت';
+
+  @override
+  String get promptIntro =>
+      'انسخ ده زي ما هو وابعته مع ملفات المادة لأي أداة AI.';
+
+  @override
+  String get promptCopy => 'انسخ';
+
+  @override
+  String get promptCopied => 'اتنسخ';
 }

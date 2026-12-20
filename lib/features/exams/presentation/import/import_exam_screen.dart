@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +9,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/exam_parser.dart';
 import '../../domain/models/exam_issue.dart';
 import 'exam_issue_text.dart';
+import '../prompt/prompt_screen.dart';
 import 'import_exam_cubit.dart';
 import 'import_exam_state.dart';
 
@@ -50,10 +50,6 @@ class _ImportExamViewState extends State<_ImportExamView> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-  }
-
   Future<void> _pickFile() async {
     final PlatformFile? file = await FilePicker.pickFile(
       type: FileType.custom,
@@ -73,16 +69,6 @@ class _ImportExamViewState extends State<_ImportExamView> {
     context.read<ImportExamCubit>().parseText(text, sourceName: file.name);
   }
 
-  Future<void> _copyPrompt() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final String prompt = await rootBundle.loadString('assets/prompt_v1.md');
-    await Clipboard.setData(ClipboardData(text: prompt));
-    if (!mounted) {
-      return;
-    }
-    _showMessage(l10n.importPromptCopied);
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -92,9 +78,9 @@ class _ImportExamViewState extends State<_ImportExamView> {
         title: Text(l10n.importTitle),
         actions: <Widget>[
           IconButton(
-            onPressed: _copyPrompt,
-            icon: const Icon(Icons.copy_all_outlined),
-            tooltip: l10n.importCopyPrompt,
+            onPressed: () => Navigator.of(context).push(PromptScreen.route()),
+            icon: const Icon(Icons.description_outlined),
+            tooltip: l10n.promptTitle,
           ),
         ],
       ),

@@ -1,0 +1,96 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/generated/app_localizations.dart';
+
+/// Shows the generation prompt on its own, exactly as it should be sent to an
+/// AI tool, with nothing else around the text that gets copied.
+class PromptScreen extends StatefulWidget {
+  const PromptScreen({super.key});
+
+  static Route<void> route() {
+    return MaterialPageRoute<void>(
+      builder: (BuildContext context) => const PromptScreen(),
+    );
+  }
+
+  @override
+  State<PromptScreen> createState() => _PromptScreenState();
+}
+
+class _PromptScreenState extends State<PromptScreen> {
+  String? _prompt;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final String text = await rootBundle.loadString('assets/prompt_v1.md');
+    if (!mounted) {
+      return;
+    }
+    setState(() => _prompt = text);
+  }
+
+  Future<void> _copy() async {
+    final String? prompt = _prompt;
+    if (prompt == null) {
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: prompt));
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).promptCopied)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final String? prompt = _prompt;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.promptTitle)),
+      body: prompt == null
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: <Widget>[
+                Text(
+                  l10n.promptIntro,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SelectableText(
+                    prompt,
+                    style: const TextStyle(fontSize: 12, height: 1.5),
+                  ),
+                ),
+                const SizedBox(height: 80),
+              ],
+            ),
+      floatingActionButton: prompt == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _copy,
+              icon: const Icon(Icons.copy_all_outlined),
+              label: Text(l10n.promptCopy),
+            ),
+    );
+  }
+}

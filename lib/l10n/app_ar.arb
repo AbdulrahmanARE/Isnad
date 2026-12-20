@@ -112,5 +112,9 @@
   },
   "importNoIssues": "مفيش أي مشاكل",
   "importCopyPrompt": "انسخ الـPrompt",
-  "importPromptCopied": "الـPrompt اتنسخ"
+  "importPromptCopied": "الـPrompt اتنسخ",
+  "promptTitle": "البرومبت",
+  "promptIntro": "انسخ ده زي ما هو وابعته مع ملفات المادة لأي أداة AI.",
+  "promptCopy": "انسخ",
+  "promptCopied": "اتنسخ"
 }

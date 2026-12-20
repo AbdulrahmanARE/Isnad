@@ -112,5 +112,9 @@
   },
   "importNoIssues": "No problems found",
   "importCopyPrompt": "Copy the prompt",
-  "importPromptCopied": "Prompt copied"
+  "importPromptCopied": "Prompt copied",
+  "promptTitle": "The prompt",
+  "promptIntro": "Copy this exactly as it is and send it with your course files to any AI tool.",
+  "promptCopy": "Copy",
+  "promptCopied": "Copied"
 }

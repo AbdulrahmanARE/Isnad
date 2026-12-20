@@ -337,6 +337,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prompt copied'**
   String get importPromptCopied;
+
+  /// No description provided for @promptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The prompt'**
+  String get promptTitle;
+
+  /// No description provided for @promptIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this exactly as it is and send it with your course files to any AI tool.'**
+  String get promptIntro;
+
+  /// No description provided for @promptCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get promptCopy;
+
+  /// No description provided for @promptCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get promptCopied;
 }
 
 class _AppLocalizationsDelegate

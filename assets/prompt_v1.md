@@ -1,17 +1,3 @@
-# Prompt إنشاء امتحان — نسخة 1.0
-
-**طريقة الاستخدام**
-
-1. افتح أي أداة AI تقدر تقرأ ملفات (ChatGPT، Gemini، Claude، DeepSeek…).
-2. ارفع ملفات المادة (محاضرات، مراجع، سلايدات).
-3. عدّل سطر `REQUEST` اللي تحت بس.
-4. انسخ كل اللي من `=== BEGIN PROMPT ===` لآخر الملف، وابعته مع الملفات.
-5. هيرجعلك JSON بس. احفظه `.json` واستورده في التطبيق.
-
----
-
-=== BEGIN PROMPT ===
-
 You are generating an exam package for a study app. The attached files are the only source of truth.
 
 REQUEST
@@ -103,5 +89,3 @@ EXAMPLE QUESTION
 }
 
 Now produce the exam for the REQUEST above, following the schema exactly.
-
-=== END PROMPT ===
