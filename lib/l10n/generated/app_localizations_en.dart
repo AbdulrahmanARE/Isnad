@@ -17,7 +17,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Exams from your own material, with a source behind every answer.';
 
   @override
-  String get homeImportExam => 'Import an exam';
+  String get homeImportExam => 'Add exam';
 
   @override
   String get homeImportComingSoon => 'Import lands in the next step';
@@ -106,7 +106,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importTitle => 'Import an exam';
+  String get importTitle => 'Add exam';
 
   @override
   String get importModeFile => 'From a file';
@@ -177,5 +177,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promptStep3 =>
-      'Bring back the JSON file it gives you and paste it, or upload it, on the import screen.';
+      'Bring back the JSON file it gives you and paste it on the add exam screen.';
+
+  @override
+  String get navMyExams => 'My exams';
+
+  @override
+  String get navAddExam => 'Add exam';
+
+  @override
+  String get homeEmptyTitle => 'No exams yet';
+
+  @override
+  String get homeEmptyBody =>
+      'Your first exam shows up here with its subject and questions.';
 }

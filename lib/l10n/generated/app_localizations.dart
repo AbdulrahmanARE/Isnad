@@ -110,7 +110,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeImportExam.
   ///
   /// In en, this message translates to:
-  /// **'Import an exam'**
+  /// **'Add exam'**
   String get homeImportExam;
 
   /// No description provided for @homeImportComingSoon.
@@ -242,7 +242,7 @@ abstract class AppLocalizations {
   /// No description provided for @importTitle.
   ///
   /// In en, this message translates to:
-  /// **'Import an exam'**
+  /// **'Add exam'**
   String get importTitle;
 
   /// No description provided for @importModeFile.
@@ -374,8 +374,32 @@ abstract class AppLocalizations {
   /// No description provided for @promptStep3.
   ///
   /// In en, this message translates to:
-  /// **'Bring back the JSON file it gives you and paste it, or upload it, on the import screen.'**
+  /// **'Bring back the JSON file it gives you and paste it on the add exam screen.'**
   String get promptStep3;
+
+  /// No description provided for @navMyExams.
+  ///
+  /// In en, this message translates to:
+  /// **'My exams'**
+  String get navMyExams;
+
+  /// No description provided for @navAddExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exam'**
+  String get navAddExam;
+
+  /// No description provided for @homeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams yet'**
+  String get homeEmptyTitle;
+
+  /// No description provided for @homeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first exam shows up here with its subject and questions.'**
+  String get homeEmptyBody;
 }
 
 class _AppLocalizationsDelegate

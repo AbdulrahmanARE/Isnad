@@ -2,7 +2,7 @@
   "@@locale": "en",
   "appTitle": "Isnad",
   "homeTagline": "Exams from your own material, with a source behind every answer.",
-  "homeImportExam": "Import an exam",
+  "homeImportExam": "Add exam",
   "homeImportComingSoon": "Import lands in the next step",
   "importIssueInvalidJson": "The text is not valid JSON.",
   "importIssueUnsupportedSchemaVersion": "Unsupported file version {version}. This app reads version {supported}.",
@@ -90,7 +90,7 @@
       }
     }
   },
-  "importTitle": "Import an exam",
+  "importTitle": "Add exam",
   "importModeFile": "From a file",
   "importModePaste": "Paste text",
   "importPickFile": "Choose a JSON file",
@@ -119,5 +119,9 @@
   "promptCopied": "Copied",
   "promptStep1": "Download the course files (slides, notes, the doctor's question files).",
   "promptStep2": "Open any AI tool, upload the files together, then paste the prompt below and send it.",
-  "promptStep3": "Bring back the JSON file it gives you and paste it, or upload it, on the import screen."
+  "promptStep3": "Bring back the JSON file it gives you and paste it on the add exam screen.",
+  "navMyExams": "My exams",
+  "navAddExam": "Add exam",
+  "homeEmptyTitle": "No exams yet",
+  "homeEmptyBody": "Your first exam shows up here with its subject and questions."
 }

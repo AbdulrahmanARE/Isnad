@@ -2,7 +2,7 @@
   "@@locale": "ar",
   "appTitle": "إسناد",
   "homeTagline": "امتحانات من مصادرك، وكل إجابة وراها دليل.",
-  "homeImportExam": "استورد امتحان",
+  "homeImportExam": "ضيف امتحان",
   "homeImportComingSoon": "الاستيراد هيتبني في الخطوة الجاية",
   "importIssueInvalidJson": "النص ده مش JSON صالح.",
   "importIssueUnsupportedSchemaVersion": "نسخة الملف {version} غير مدعومة. التطبيق بيقرأ نسخة {supported}.",
@@ -90,7 +90,7 @@
       }
     }
   },
-  "importTitle": "استيراد امتحان",
+  "importTitle": "ضيف امتحان",
   "importModeFile": "من ملف",
   "importModePaste": "لصق نص",
   "importPickFile": "اختار ملف JSON",
@@ -119,5 +119,9 @@
   "promptCopied": "اتنسخ",
   "promptStep1": "نزّل ملفات المادة (السلايدات والملزمة وملفات أسئلة الدكتور).",
   "promptStep2": "افتح أي أداة AI، ارفع الملفات مع بعض، وبعدين الصق البرومبت اللي تحت وابعته.",
-  "promptStep3": "خد ملف الـ JSON اللي هيرجعلك والزقه أو ارفعه في شاشة الاستيراد."
+  "promptStep3": "خد ملف الـ JSON اللي هيرجعلك والزقه في شاشة ضيف امتحان.",
+  "navMyExams": "امتحاناتي",
+  "navAddExam": "ضيف امتحان",
+  "homeEmptyTitle": "لسه مفيش امتحانات",
+  "homeEmptyBody": "أول ما تضيف امتحان هيظهر هنا مع مواده وأسئلته."
 }
