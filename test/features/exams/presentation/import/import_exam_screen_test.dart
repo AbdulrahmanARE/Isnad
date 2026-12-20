@@ -78,7 +78,7 @@ void main() {
   ) async {
     await pumpScreen(tester);
 
-    expect(find.text('استيراد امتحان'), findsOneWidget);
+    expect(find.text('ضيف امتحان'), findsOneWidget);
     expect(find.text('من ملف'), findsOneWidget);
     expect(find.text('لصق نص'), findsOneWidget);
   });

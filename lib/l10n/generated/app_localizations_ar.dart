@@ -16,7 +16,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeTagline => 'امتحانات من مصادرك، وكل إجابة وراها دليل.';
 
   @override
-  String get homeImportExam => 'استورد امتحان';
+  String get homeImportExam => 'ضيف امتحان';
 
   @override
   String get homeImportComingSoon => 'الاستيراد هيتبني في الخطوة الجاية';
@@ -102,7 +102,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get importTitle => 'استيراد امتحان';
+  String get importTitle => 'ضيف امتحان';
 
   @override
   String get importModeFile => 'من ملف';
@@ -173,5 +173,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get promptStep3 =>
-      'خد ملف الـ JSON اللي هيرجعلك والزقه أو ارفعه في شاشة الاستيراد.';
+      'خد ملف الـ JSON اللي هيرجعلك والزقه في شاشة ضيف امتحان.';
+
+  @override
+  String get navMyExams => 'امتحاناتي';
+
+  @override
+  String get navAddExam => 'ضيف امتحان';
+
+  @override
+  String get homeEmptyTitle => 'لسه مفيش امتحانات';
+
+  @override
+  String get homeEmptyBody => 'أول ما تضيف امتحان هيظهر هنا مع مواده وأسئلته.';
 }
