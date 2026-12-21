@@ -21,10 +21,10 @@ class SectionCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 13, 12, 12),
+      padding: const EdgeInsets.fromLTRB(10, 11, 10, 10),
       decoration: BoxDecoration(
         color: AppPalette.card(context),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppPalette.border(context)),
       ),
       child: Column(
@@ -32,7 +32,7 @@ class SectionCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 10),
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
             child: Row(
               children: <Widget>[
                 Icon(icon, size: 19, color: AppPalette.icon(context)),
@@ -49,7 +49,7 @@ class SectionCard extends StatelessWidget {
             ),
           ),
           for (int i = 0; i < children.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(height: 9),
+            if (i > 0) const SizedBox(height: 8),
             children[i],
           ],
         ],
@@ -92,8 +92,8 @@ class SectionRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 54),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          constraints: const BoxConstraints(minHeight: 50),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: radius,
             border: Border.all(color: AppPalette.border(context)),

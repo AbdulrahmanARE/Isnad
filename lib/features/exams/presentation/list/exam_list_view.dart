@@ -53,7 +53,7 @@ class _ExamListBody extends StatelessWidget {
     if (openRun != null) {
       children.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.only(bottom: 12),
           child: _ContinueBanner(
             run: openRun,
             examTitle: _titleOf(state, openRun.examId),
@@ -66,7 +66,7 @@ class _ExamListBody extends StatelessWidget {
     for (final ExamGroup group in state.groups) {
       children.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.only(bottom: 12),
           child: SectionCard(
             title: group.subject,
             icon: Icons.menu_book_outlined,
@@ -81,7 +81,7 @@ class _ExamListBody extends StatelessWidget {
     return ListView(
       // Keeps pull to refresh working even when the list is short.
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(14, 2, 14, 14),
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
       children: children,
     );
   }
@@ -112,17 +112,17 @@ class _ContinueBanner extends StatelessWidget {
 
     return Material(
       color: theme.colorScheme.primary,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => Navigator.of(context).push(
           ExamRunScreen.resumeRoute(examId: run.examId),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           child: Row(
             children: <Widget>[
-              Icon(Icons.play_circle_fill, color: foreground, size: 30),
+              Icon(Icons.play_circle_fill, color: foreground, size: 26),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
