@@ -384,4 +384,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importNameHint => 'سمّيه باسم تعرفه بيه';
+
+  @override
+  String get examMenuTooltip => 'خيارات الامتحان';
+
+  @override
+  String get examMenuRename => 'إعادة تسمية';
+
+  @override
+  String get examMenuDelete => 'حذف الامتحان';
+
+  @override
+  String get examRenameTitle => 'الاسم الجديد';
+
+  @override
+  String get examRenameSave => 'احفظ';
+
+  @override
+  String get examDeleteTitle => 'تحذف الامتحان؟';
+
+  @override
+  String examDeleteBody(String title) {
+    return '$title هيتشال هو وكل محاولاته، ومش هينفع ترجعه.';
+  }
+
+  @override
+  String get examDeleteConfirm => 'احذف';
+
+  @override
+  String get commonCancel => 'إلغاء';
 }

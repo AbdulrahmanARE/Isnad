@@ -157,6 +157,32 @@ void main() {
     expect(open!.questionIds, <String>['q2', 'q1']);
   });
 
+  test('renaming keeps the questions and deleting takes the attempts too',
+      () async {
+    final int examId = await exams.saveExam(buildExam());
+    final int runId = await runs.startRun(
+      ExamRun(
+        examId: examId,
+        config: config,
+        questionIds: const <String>['q1', 'q2'],
+        answers: <int, Set<String>>{},
+        currentIndex: 0,
+        total: 2,
+      ),
+    );
+    await runs.finishRun(runId: runId, scorePercent: 50, correctCount: 1);
+
+    await exams.renameExam(examId, 'CS316 - الفصل الأول');
+    final summary = (await exams.listExams()).single;
+    expect(summary.title, 'CS316 - الفصل الأول');
+    expect(summary.questionCount, 2);
+    expect(summary.lastScorePercent, 50);
+
+    await exams.deleteExam(examId);
+    expect(await exams.listExams(), isEmpty);
+    expect(await runs.finishedRuns(examId), isEmpty);
+  });
+
   test('the exam list carries the last score and the open-attempt flag',
       () async {
     final int examId = await exams.saveExam(buildExam());

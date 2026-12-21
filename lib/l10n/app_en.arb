@@ -236,5 +236,21 @@
     }
   },
   "importNameLabel": "Exam name",
-  "importNameHint": "Name it so you recognise it"
+  "importNameHint": "Name it so you recognise it",
+  "examMenuTooltip": "Exam options",
+  "examMenuRename": "Rename",
+  "examMenuDelete": "Delete exam",
+  "examRenameTitle": "New name",
+  "examRenameSave": "Save",
+  "examDeleteTitle": "Delete this exam?",
+  "examDeleteBody": "{title} goes away with all of its attempts, and it cannot be undone.",
+  "@examDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "examDeleteConfirm": "Delete",
+  "commonCancel": "Cancel"
 }

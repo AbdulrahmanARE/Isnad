@@ -116,6 +116,49 @@ void main() {
     expect(find.text('كمل الامتحان'), findsOneWidget);
   });
 
+  testWidgets('renames an exam from its menu', (WidgetTester tester) async {
+    await repository.saveExam(buildExam());
+    await pumpList(tester);
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إعادة تسمية'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'CS316 - الفصل الأول');
+    await tester.tap(find.text('احفظ'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('CS316 - الفصل الأول'), findsOneWidget);
+  });
+
+  testWidgets('deletes an exam only after confirming', (
+    WidgetTester tester,
+  ) async {
+    await repository.saveExam(buildExam());
+    await pumpList(tester);
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف الامتحان'));
+    await tester.pumpAndSettle();
+
+    // Cancelling keeps the exam.
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(await repository.listExams(), hasLength(1));
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف الامتحان'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('احذف'));
+    await tester.pumpAndSettle();
+
+    expect(await repository.listExams(), isEmpty);
+  });
+
   testWidgets('lists a saved exam with its subject and question count', (
     WidgetTester tester,
   ) async {

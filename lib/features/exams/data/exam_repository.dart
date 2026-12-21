@@ -213,6 +213,17 @@ class ExamRepository {
     }).toList(growable: false);
   }
 
+  /// Renames an exam without touching its questions or its attempts.
+  Future<void> renameExam(int examId, String title) async {
+    await _database.db.update(
+      'exams',
+      <String, Object?>{'title': title},
+      where: 'id = ?',
+      whereArgs: <Object?>[examId],
+    );
+  }
+
+  /// Deletes the exam with its questions, sources and attempts.
   Future<void> deleteExam(int examId) async {
     await _database.db.delete(
       'exams',

@@ -189,17 +189,95 @@ class _ExamTile extends StatelessWidget {
             ],
           ),
         ),
-        trailing: exam.hasOpenRun
-            ? TextButton(
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (exam.hasOpenRun)
+              TextButton(
                 onPressed: () => Navigator.of(context).push(
                   ExamRunScreen.resumeRoute(examId: exam.id),
                 ),
                 child: Text(l10n.runResumeAction),
               )
-            : const Icon(Icons.chevron_right),
+            else
+              const Icon(Icons.chevron_right),
+            PopupMenuButton<String>(
+              tooltip: l10n.examMenuTooltip,
+              onSelected: (String action) {
+                if (action == 'rename') {
+                  _rename(context, exam);
+                } else if (action == 'delete') {
+                  _delete(context, exam);
+                }
+              },
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'rename',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.drive_file_rename_outline),
+                    title: Text(l10n.examMenuRename),
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'delete',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.delete_outline),
+                    title: Text(l10n.examMenuDelete),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
+  Future<void> _rename(BuildContext context, ExamSummary exam) async {
+    final ExamListCubit cubit = context.read<ExamListCubit>();
+
+    final String? title = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) => _RenameDialog(initial: exam.title),
+    );
+
+    if (title == null || title.isEmpty || title == exam.title) {
+      return;
+    }
+    await cubit.rename(exam.id, title);
+  }
+
+  Future<void> _delete(BuildContext context, ExamSummary exam) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ExamListCubit cubit = context.read<ExamListCubit>();
+
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(l10n.examDeleteTitle),
+        content: Text(l10n.examDeleteBody(exam.title)),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.examDeleteConfirm),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed ?? false) {
+      await cubit.delete(exam.id);
+    }
+  }
+
 }
 
 class _EmptyState extends StatelessWidget {
@@ -275,6 +353,52 @@ class _LoadFailure extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The rename dialog owns its controller, so the text field is never left
+/// pointing at a disposed controller while the dialog closes.
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return AlertDialog(
+      title: Text(l10n.examRenameTitle),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: InputDecoration(labelText: l10n.importNameLabel),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: Text(l10n.examRenameSave),
+        ),
+      ],
     );
   }
 }
