@@ -18,7 +18,13 @@ void main() {
         value: cubit,
         child: MaterialApp(
           locale: const Locale('ar'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          // Same delegates the app itself builds: the Material strings have
+          // to come from material_ui, or every Material widget below fails
+          // with "No MaterialLocalizations found".
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: const SettingsScreen(),
         ),

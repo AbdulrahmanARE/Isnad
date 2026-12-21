@@ -64,6 +64,7 @@ class SectionRow extends StatelessWidget {
   const SectionRow({
     super.key,
     required this.label,
+    this.subtitle,
     this.icon,
     this.iconColor,
     this.trailing,
@@ -71,6 +72,9 @@ class SectionRow extends StatelessWidget {
   });
 
   final String label;
+
+  /// A second, smaller line under the label.
+  final String? subtitle;
   final IconData? icon;
   final Color? iconColor;
   final Widget? trailing;
@@ -105,9 +109,28 @@ class SectionRow extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               Expanded(
-                child: Text(
-                  label,
-                  style: theme.textTheme.bodyMedium,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    if (subtitle != null) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppPalette.muted(context),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               if (trailing != null) ...<Widget>[
