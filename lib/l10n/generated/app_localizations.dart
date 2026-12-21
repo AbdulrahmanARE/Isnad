@@ -335,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPromptCopied.
   ///
   /// In en, this message translates to:
-  /// **'Prompt copied'**
+  /// **'Prompt copied. Send it to the AI with your material, then import the file below.'**
   String get importPromptCopied;
 
   /// No description provided for @promptTitle.
@@ -1027,6 +1027,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time: {duration}'**
   String resultDuration(String duration);
+
+  /// No description provided for @importPromptStep.
+  ///
+  /// In en, this message translates to:
+  /// **'1. The prompt'**
+  String get importPromptStep;
+
+  /// No description provided for @importImportStep.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Import the exam'**
+  String get importImportStep;
+
+  /// No description provided for @importPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the prompt and send it to an AI with your material; it hands you a JSON file back.'**
+  String get importPromptHint;
+
+  /// No description provided for @importPromptOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'See the whole prompt'**
+  String get importPromptOpen;
 }
 
 class _AppLocalizationsDelegate

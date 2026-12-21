@@ -65,6 +65,12 @@ void main() {
     await database.close();
   });
 
+  /// The screen now opens on the prompt, so the import half is further down.
+  Future<void> scrollToImport(WidgetTester tester) async {
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> pumpScreen(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -100,6 +106,7 @@ void main() {
 
     cubit.parseText(jsonEncode(examJson()));
     await tester.pumpAndSettle();
+    await scrollToImport(tester);
 
     expect(find.text('Chapter 1 practice'), findsOneWidget);
     expect(find.text('احفظ الامتحان'), findsOneWidget);
@@ -126,6 +133,7 @@ void main() {
 
     cubit.parseText(jsonEncode(examJson()));
     await tester.pumpAndSettle();
+    await scrollToImport(tester);
 
     // The file's subject is not one of theirs, so nothing is picked yet.
     expect(find.text('المادة في الملف: Modeling and Simulation'), findsOneWidget);
@@ -147,5 +155,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('افتح المواد'), findsOneWidget);
+  });
+
+  testWidgets('puts the prompt first, above the import', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(tester);
+
+    // The prompt is step one of the screen, not an icon in the app bar.
+    expect(find.text('١. البرومبت'), findsOneWidget);
+    expect(find.text('٢. استورد الامتحان'), findsOneWidget);
+    expect(
+      find.widgetWithText(FilledButton, 'انسخ الـPrompt'),
+      findsOneWidget,
+    );
   });
 }

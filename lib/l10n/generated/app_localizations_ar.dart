@@ -149,7 +149,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importCopyPrompt => 'انسخ الـPrompt';
 
   @override
-  String get importPromptCopied => 'الـPrompt اتنسخ';
+  String get importPromptCopied =>
+      'البرومبت اتنسخ. ابعته للـ AI مع مادتك، وبعدين استورد الملف من تحت.';
 
   @override
   String get promptTitle => 'البرومبت';
@@ -528,4 +529,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String resultDuration(String duration) {
     return 'الوقت: $duration';
   }
+
+  @override
+  String get importPromptStep => '١. البرومبت';
+
+  @override
+  String get importImportStep => '٢. استورد الامتحان';
+
+  @override
+  String get importPromptHint =>
+      'انسخ البرومبت وابعته للـ AI مع مادتك، وهو بيرجعلك ملف JSON.';
+
+  @override
+  String get importPromptOpen => 'شوف البرومبت كامل';
 }
