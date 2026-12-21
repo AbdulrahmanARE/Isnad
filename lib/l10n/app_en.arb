@@ -234,5 +234,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "importNameLabel": "Exam name",
+  "importNameHint": "Name it so you recognise it"
 }

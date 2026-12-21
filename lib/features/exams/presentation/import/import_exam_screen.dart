@@ -42,11 +42,13 @@ class _ImportExamView extends StatefulWidget {
 
 class _ImportExamViewState extends State<_ImportExamView> {
   final TextEditingController _controller = TextEditingController();
+  final TextEditingController _titleController = TextEditingController();
   ImportMode _mode = ImportMode.file;
 
   @override
   void dispose() {
     _controller.dispose();
+    _titleController.dispose();
     super.dispose();
   }
 
@@ -84,7 +86,15 @@ class _ImportExamViewState extends State<_ImportExamView> {
           ),
         ],
       ),
-      body: BlocBuilder<ImportExamCubit, ImportExamState>(
+      body: BlocConsumer<ImportExamCubit, ImportExamState>(
+        listenWhen: (ImportExamState previous, ImportExamState current) =>
+            current.result?.exam != null &&
+            previous.result?.exam != current.result?.exam,
+        // A freshly parsed exam puts its own name in the field; the user can
+        // then change it before saving.
+        listener: (BuildContext context, ImportExamState state) {
+          _titleController.text = state.title;
+        },
         builder: (BuildContext context, ImportExamState state) {
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -141,8 +151,22 @@ class _ImportExamViewState extends State<_ImportExamView> {
                 const SizedBox(height: 24),
                 const Center(child: CircularProgressIndicator()),
               ],
-              if (state.result != null) ...<Widget>[
+              if (state.result?.exam != null) ...<Widget>[
                 const SizedBox(height: 24),
+                TextField(
+                  controller: _titleController,
+                  onChanged: context.read<ImportExamCubit>().setTitle,
+                  textInputAction: TextInputAction.done,
+                  decoration: InputDecoration(
+                    labelText: l10n.importNameLabel,
+                    hintText: l10n.importNameHint,
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.drive_file_rename_outline),
+                  ),
+                ),
+              ],
+              if (state.result != null) ...<Widget>[
+                const SizedBox(height: 16),
                 _ResultSection(state: state),
               ],
             ],
@@ -178,12 +202,14 @@ class _ResultSection extends StatelessWidget {
             ),
           ),
         if (result.exam != null) ...<Widget>[
+          // The name lives in the field above, so the summary carries the
+          // subject and the question count instead of repeating it.
           Card(
             child: ListTile(
-              title: Text(result.exam!.title),
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(result.exam!.subject.name),
               subtitle: Text(
-                '${result.exam!.subject.name} • '
-                '${l10n.importQuestionCount(result.exam!.questions.length)}',
+                l10n.importQuestionCount(result.exam!.questions.length),
               ),
             ),
           ),
