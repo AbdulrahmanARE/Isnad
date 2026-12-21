@@ -115,4 +115,15 @@ void main() {
     expect(formatElapsed(65), '01:05');
     expect(formatElapsed(3725), '1:02:05');
   });
+
+  test('counts the time from when the exam was opened', () async {
+    final DateTime opened = now.subtract(const Duration(seconds: 40));
+    final int id = await runs.startRun(attempt(), startedAt: opened);
+
+    now = now.add(const Duration(seconds: 20));
+    await runs.finishRun(runId: id, scorePercent: 100, correctCount: 1);
+
+    final ExamRun? saved = await runs.runById(id);
+    expect(saved!.elapsedSeconds, 60);
+  });
 }

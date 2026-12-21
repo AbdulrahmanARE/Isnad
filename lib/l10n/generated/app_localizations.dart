@@ -1015,6 +1015,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a subject before saving.'**
   String get importSubjectRequired;
+
+  /// No description provided for @settingsCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'® AbdulrahmanARE'**
+  String get settingsCredit;
+
+  /// No description provided for @resultDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {duration}'**
+  String resultDuration(String duration);
 }
 
 class _AppLocalizationsDelegate

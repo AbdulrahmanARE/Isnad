@@ -16,8 +16,8 @@ class ExamRunRepository {
   final DateTime Function() _clock;
 
   /// Creates the row for a fresh attempt and returns its id.
-  Future<int> startRun(ExamRun run) async {
-    final DateTime now = _clock().toUtc();
+  Future<int> startRun(ExamRun run, {DateTime? startedAt}) async {
+    final DateTime now = (startedAt ?? _clock()).toUtc();
     return _database.db.insert('exam_runs', <String, Object?>{
       'exam_id': run.examId,
       'filter': run.config.filter.name,

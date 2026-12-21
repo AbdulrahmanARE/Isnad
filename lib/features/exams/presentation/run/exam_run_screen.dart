@@ -74,6 +74,15 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
   Timer? _ticker;
   late int _seconds;
 
+  /// Saves run one after another. Two writes racing each other would each add
+  /// only the seconds since the last one, and the time between them would be
+  /// lost.
+  Future<void> _queue = Future<void>.value();
+
+  /// When the exam opened. The attempt starts from here, so the time spent
+  /// reading the first question counts even before anything is answered.
+  final DateTime _openedAt = DateTime.now();
+
   @override
   void initState() {
     super.initState();
@@ -94,7 +103,16 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
     super.dispose();
   }
 
-  Future<void> _save(ExamRunState state) async {
+  Future<void> _save(ExamRunState state) {
+    final Future<void> next = _queue.then<void>(
+      (void _) => _saveNow(state),
+      onError: (Object _) {},
+    );
+    _queue = next;
+    return next;
+  }
+
+  Future<void> _saveNow(ExamRunState state) async {
     final int? examId = widget.examId;
     if (examId == null) {
       return;
@@ -111,6 +129,7 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
         currentIndex: state.index,
         total: state.total,
       ),
+      startedAt: _openedAt,
     );
     await repository.saveProgress(
       runId: _runId!,
@@ -125,6 +144,9 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
       if (_runId == null) {
         await _save(state);
       }
+      // The last answer's save must land before the score is written, or the
+      // attempt keeps the time it had a moment ago.
+      await _queue;
       if (_runId != null) {
         final ExamRunRepository repository = getIt<ExamRunRepository>();
         await repository.finishRun(

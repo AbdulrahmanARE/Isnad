@@ -520,4 +520,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importSubjectRequired => 'اختار المادة الأول عشان تحفظ.';
+
+  @override
+  String get settingsCredit => '® AbdulrahmanARE';
+
+  @override
+  String resultDuration(String duration) {
+    return 'الوقت: $duration';
+  }
 }
