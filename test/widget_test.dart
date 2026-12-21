@@ -6,6 +6,8 @@ import 'package:isnad/core/settings/settings_cubit.dart';
 import 'package:isnad/features/exams/data/exam_repository.dart';
 import 'package:isnad/features/exams/data/exam_run_repository.dart';
 import 'package:isnad/features/exams/presentation/list/exam_list_cubit.dart';
+import 'package:isnad/features/stats/data/stats_repository.dart';
+import 'package:isnad/features/stats/presentation/stats_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -29,6 +31,13 @@ void main() {
       ..registerLazySingleton<ExamRunRepository>(
         () => ExamRunRepository(getIt<AppDatabase>()),
       )
+      ..registerLazySingleton<StatsRepository>(
+        () => StatsRepository(
+          getIt<ExamRepository>(),
+          getIt<ExamRunRepository>(),
+        ),
+      )
+      ..registerFactory<StatsCubit>(() => StatsCubit(getIt<StatsRepository>()))
       ..registerFactory<ExamListCubit>(
         () => ExamListCubit(
           getIt<ExamRepository>(),
@@ -56,6 +65,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('إسناد'), findsOneWidget);
     expect(find.text('امتحاناتي'), findsOneWidget);
+    expect(find.text('الإحصائيات'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
   });
 }

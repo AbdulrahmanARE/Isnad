@@ -418,4 +418,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCancel => 'Cancel';
+
+  @override
+  String get navStats => 'Stats';
+
+  @override
+  String get statsAverage => 'Your average';
+
+  @override
+  String get statsAttempts => 'Attempts';
+
+  @override
+  String get statsAnswered => 'Questions solved';
+
+  @override
+  String get statsBest => 'Best score';
+
+  @override
+  String get statsBySubject => 'By subject';
+
+  @override
+  String get statsNoSubject => 'No subject';
+
+  @override
+  String statsSubjectLine(int attempts, int best, int correct, int answered) {
+    return '$attempts attempts · best $best% · $correct of $answered right';
+  }
+
+  @override
+  String get statsEmptyTitle => 'No exams solved yet';
+
+  @override
+  String get statsEmptyBody =>
+      'Finish an exam and your score, average and progress per subject show up here.';
 }

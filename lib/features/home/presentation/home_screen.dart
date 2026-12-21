@@ -7,6 +7,8 @@ import '../../exams/presentation/import/import_exam_screen.dart';
 import '../../exams/presentation/list/exam_list_cubit.dart';
 import '../../exams/presentation/list/exam_list_view.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../stats/presentation/stats_cubit.dart';
+import '../../stats/presentation/stats_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,23 +20,30 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
   late final ExamListCubit _examList = getIt<ExamListCubit>()..load();
+  late final StatsCubit _stats = getIt<StatsCubit>()..load();
 
   @override
   void dispose() {
     _examList.close();
+    _stats.close();
     super.dispose();
   }
 
   Future<void> _onDestination(int index) async {
-    if (index == 1) {
+    if (index == 2) {
       await Navigator.of(context).push(ImportExamScreen.route());
-      // A saved import must show up in the list straight away.
+      // A saved import must show up in the list straight away, and it moves
+      // the dashboard numbers too.
       await _examList.load();
+      await _stats.load();
       return;
     }
-    if (index == 2) {
+    if (index == 3) {
       await Navigator.of(context).push(SettingsScreen.route());
       return;
+    }
+    if (index == 1) {
+      await _stats.load();
     }
     setState(() => _index = index);
   }
@@ -43,11 +52,17 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return BlocProvider<ExamListCubit>.value(
-      value: _examList,
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<ExamListCubit>.value(value: _examList),
+        BlocProvider<StatsCubit>.value(value: _stats),
+      ],
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.appTitle)),
-        body: const ExamListView(),
+        body: IndexedStack(
+          index: _index,
+          children: const <Widget>[ExamListView(), StatsView()],
+        ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: _onDestination,
@@ -56,6 +71,11 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: const Icon(Icons.library_books_outlined),
               selectedIcon: const Icon(Icons.library_books),
               label: l10n.navMyExams,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.insights_outlined),
+              selectedIcon: const Icon(Icons.insights),
+              label: l10n.navStats,
             ),
             NavigationDestination(
               icon: const Icon(Icons.add_circle_outline),

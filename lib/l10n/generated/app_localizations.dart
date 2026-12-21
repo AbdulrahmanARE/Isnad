@@ -829,6 +829,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get commonCancel;
+
+  /// No description provided for @navStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get navStats;
+
+  /// No description provided for @statsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your average'**
+  String get statsAverage;
+
+  /// No description provided for @statsAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get statsAttempts;
+
+  /// No description provided for @statsAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions solved'**
+  String get statsAnswered;
+
+  /// No description provided for @statsBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best score'**
+  String get statsBest;
+
+  /// No description provided for @statsBySubject.
+  ///
+  /// In en, this message translates to:
+  /// **'By subject'**
+  String get statsBySubject;
+
+  /// No description provided for @statsNoSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'No subject'**
+  String get statsNoSubject;
+
+  /// No description provided for @statsSubjectLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{attempts} attempts · best {best}% · {correct} of {answered} right'**
+  String statsSubjectLine(int attempts, int best, int correct, int answered);
+
+  /// No description provided for @statsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams solved yet'**
+  String get statsEmptyTitle;
+
+  /// No description provided for @statsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish an exam and your score, average and progress per subject show up here.'**
+  String get statsEmptyBody;
 }
 
 class _AppLocalizationsDelegate

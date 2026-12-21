@@ -252,5 +252,31 @@
     }
   },
   "examDeleteConfirm": "Delete",
-  "commonCancel": "Cancel"
+  "commonCancel": "Cancel",
+  "navStats": "Stats",
+  "statsAverage": "Your average",
+  "statsAttempts": "Attempts",
+  "statsAnswered": "Questions solved",
+  "statsBest": "Best score",
+  "statsBySubject": "By subject",
+  "statsNoSubject": "No subject",
+  "statsSubjectLine": "{attempts} attempts · best {best}% · {correct} of {answered} right",
+  "@statsSubjectLine": {
+    "placeholders": {
+      "attempts": {
+        "type": "int"
+      },
+      "best": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      },
+      "answered": {
+        "type": "int"
+      }
+    }
+  },
+  "statsEmptyTitle": "No exams solved yet",
+  "statsEmptyBody": "Finish an exam and your score, average and progress per subject show up here."
 }
