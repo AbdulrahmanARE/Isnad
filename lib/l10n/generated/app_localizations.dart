@@ -1019,7 +1019,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCredit.
   ///
   /// In en, this message translates to:
-  /// **'® AbdulrahmanARE'**
+  /// **'AbdulrahmanARE ®'**
   String get settingsCredit;
 
   /// No description provided for @resultDuration.

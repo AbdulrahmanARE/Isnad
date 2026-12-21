@@ -62,6 +62,9 @@ void main() {
   ) async {
     final SettingsCubit cubit = await pumpSettings(tester);
 
+    // The language section sits at the bottom of the new layout.
+    await tester.ensureVisible(find.text('English'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
 
@@ -72,9 +75,9 @@ void main() {
     await pumpSettings(tester);
 
     // The credit sits below the language section, so scroll it into view.
-    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.ensureVisible(find.text('AbdulrahmanARE ®'));
     await tester.pumpAndSettle();
 
-    expect(find.text('® AbdulrahmanARE'), findsOneWidget);
+    expect(find.text('AbdulrahmanARE ®'), findsOneWidget);
   });
 }

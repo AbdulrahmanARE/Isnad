@@ -523,7 +523,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importSubjectRequired => 'اختار المادة الأول عشان تحفظ.';
 
   @override
-  String get settingsCredit => '® AbdulrahmanARE';
+  String get settingsCredit => 'AbdulrahmanARE ®';
 
   @override
   String resultDuration(String duration) {

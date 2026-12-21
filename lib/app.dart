@@ -25,6 +25,9 @@ class IsnadApp extends StatelessWidget {
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
             themeMode: settings.themeMode,
+            // Picking a mode repaints at once instead of fading for a fifth
+            // of a second.
+            themeAnimationDuration: Duration.zero,
             locale: settings.locale ?? const Locale('ar'),
             // The Material delegates come from material_ui itself, the same
             // package the widgets come from. Taking them from
