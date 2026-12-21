@@ -293,5 +293,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "subjectsTitle": "المواد",
+  "subjectsIntro": "المواد اللي عندك. أي امتحان تضيفه بيختار من القائمة دي، فأسماء المواد بتفضل موحدة.",
+  "subjectsEmpty": "لسه مفيش مواد. ضيف أول مادة من تحت.",
+  "subjectsAdd": "ضيف مادة",
+  "subjectsNameTitle": "اسم المادة",
+  "subjectsNameLabel": "اسم المادة",
+  "subjectsDeleteBody": "{name} هتتشال من قايمة المواد.",
+  "@subjectsDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectsDeleteBlockedTitle": "مش هينفع تحذفها",
+  "subjectsDeleteBlockedBody": "{name} فيها {count} امتحان. احذف الامتحانات الأول أو غيّر مادتها.",
+  "@subjectsDeleteBlockedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSubjects": "المواد",
+  "importSubjectLabel": "المادة",
+  "importSubjectNew": "مادة جديدة",
+  "importSubjectPick": "اختار من المواد",
+  "importSubjectHint": "اكتب اسم المادة",
+  "settingsSubjectsHint": "قايمة المواد اللي بتختار منها وقت إضافة امتحان"
 }

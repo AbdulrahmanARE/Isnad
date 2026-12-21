@@ -5,12 +5,13 @@ import 'package:sqflite/sqflite.dart';
 ///
 /// Version 1 holds imported exams, their questions, options and sources.
 /// Version 2 adds exam runs: saved attempts with their answers and score.
+/// Version 3 adds the subjects list the user keeps, so a subject has one name.
 class AppDatabase {
   AppDatabase._(this.db);
 
   final Database db;
 
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 3;
   static const String fileName = 'isnad.db';
 
   static Future<AppDatabase> open({String? path}) async {
@@ -24,6 +25,9 @@ class AppDatabase {
       onUpgrade: (Database db, int oldVersion, int newVersion) async {
         if (oldVersion < 2) {
           await _createExamRuns(db);
+        }
+        if (oldVersion < 3) {
+          await _createSubjects(db);
         }
       },
     );
@@ -105,6 +109,23 @@ class AppDatabase {
       'ON question_sources (question_id)',
     );
     await _createExamRuns(db);
+    await _createSubjects(db);
+  }
+
+  /// The subjects the user keeps. Exam rows still carry the name, so the
+  /// dashboard and the filters need no join, but the name comes from here.
+  static Future<void> _createSubjects(Database db) async {
+    await db.execute('''
+      CREATE TABLE subjects (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE
+      )
+    ''');
+    // Whatever the user already has becomes the starting list.
+    await db.execute('''
+      INSERT OR IGNORE INTO subjects (name)
+      SELECT DISTINCT subject_name FROM exams WHERE subject_name <> ''
+    ''');
   }
 
   /// A run is one attempt: which questions in which order, what was answered,

@@ -213,6 +213,16 @@ class ExamRepository {
     }).toList(growable: false);
   }
 
+  /// Every subject name the user already has an exam in, for the picker.
+  Future<List<String>> listSubjectNames() async {
+    final List<Map<String, Object?>> rows = await _database.db.rawQuery(
+      'SELECT DISTINCT subject_name FROM exams ORDER BY subject_name',
+    );
+    return rows
+        .map((Map<String, Object?> row) => row['subject_name']! as String)
+        .toList(growable: false);
+  }
+
   /// Renames an exam without touching its questions or its attempts.
   Future<void> renameExam(int examId, String title) async {
     await _database.db.update(

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -916,6 +919,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{correct} of {total} right'**
   String historyScoreLine(int correct, int total);
+
+  /// No description provided for @subjectsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects'**
+  String get subjectsTitle;
+
+  /// No description provided for @subjectsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subjects. Every exam you add picks from this list, so one subject keeps one name.'**
+  String get subjectsIntro;
+
+  /// No description provided for @subjectsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects yet. Add the first one below.'**
+  String get subjectsEmpty;
+
+  /// No description provided for @subjectsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a subject'**
+  String get subjectsAdd;
+
+  /// No description provided for @subjectsNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject name'**
+  String get subjectsNameTitle;
+
+  /// No description provided for @subjectsNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject name'**
+  String get subjectsNameLabel;
+
+  /// No description provided for @subjectsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is removed from your subject list.'**
+  String subjectsDeleteBody(String name);
+
+  /// No description provided for @subjectsDeleteBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot be deleted'**
+  String get subjectsDeleteBlockedTitle;
+
+  /// No description provided for @subjectsDeleteBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} still has {count} exams. Delete those exams or move them to another subject first.'**
+  String subjectsDeleteBlockedBody(String name, int count);
+
+  /// No description provided for @settingsSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects'**
+  String get settingsSubjects;
+
+  /// No description provided for @importSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get importSubjectLabel;
+
+  /// No description provided for @importSubjectNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New subject'**
+  String get importSubjectNew;
+
+  /// No description provided for @importSubjectPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from your subjects'**
+  String get importSubjectPick;
+
+  /// No description provided for @importSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the subject name'**
+  String get importSubjectHint;
+
+  /// No description provided for @settingsSubjectsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The list you pick from when adding an exam'**
+  String get settingsSubjectsHint;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/settings/settings_state.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../subjects/presentation/subjects_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -42,6 +43,16 @@ class SettingsScreen extends StatelessWidget {
                 label: l10n.settingsThemeDark,
                 selected: state.themeMode == ThemeMode.dark,
                 onTap: () => cubit.setThemeMode(ThemeMode.dark),
+              ),
+              const Divider(),
+              _SectionHeader(text: l10n.settingsSubjects),
+              ListTile(
+                leading: const Icon(Icons.menu_book_outlined),
+                title: Text(l10n.subjectsTitle),
+                subtitle: Text(l10n.settingsSubjectsHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    Navigator.of(context).push(SubjectsScreen.route()),
               ),
               const Divider(),
               _SectionHeader(text: l10n.settingsLanguage),

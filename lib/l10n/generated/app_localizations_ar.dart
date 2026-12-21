@@ -463,4 +463,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String historyScoreLine(int correct, int total) {
     return '$correct من $total صح';
   }
+
+  @override
+  String get subjectsTitle => 'المواد';
+
+  @override
+  String get subjectsIntro =>
+      'المواد اللي عندك. أي امتحان تضيفه بيختار من القائمة دي، فأسماء المواد بتفضل موحدة.';
+
+  @override
+  String get subjectsEmpty => 'لسه مفيش مواد. ضيف أول مادة من تحت.';
+
+  @override
+  String get subjectsAdd => 'ضيف مادة';
+
+  @override
+  String get subjectsNameTitle => 'اسم المادة';
+
+  @override
+  String get subjectsNameLabel => 'اسم المادة';
+
+  @override
+  String subjectsDeleteBody(String name) {
+    return '$name هتتشال من قايمة المواد.';
+  }
+
+  @override
+  String get subjectsDeleteBlockedTitle => 'مش هينفع تحذفها';
+
+  @override
+  String subjectsDeleteBlockedBody(String name, int count) {
+    return '$name فيها $count امتحان. احذف الامتحانات الأول أو غيّر مادتها.';
+  }
+
+  @override
+  String get settingsSubjects => 'المواد';
+
+  @override
+  String get importSubjectLabel => 'المادة';
+
+  @override
+  String get importSubjectNew => 'مادة جديدة';
+
+  @override
+  String get importSubjectPick => 'اختار من المواد';
+
+  @override
+  String get importSubjectHint => 'اكتب اسم المادة';
+
+  @override
+  String get settingsSubjectsHint =>
+      'قايمة المواد اللي بتختار منها وقت إضافة امتحان';
 }

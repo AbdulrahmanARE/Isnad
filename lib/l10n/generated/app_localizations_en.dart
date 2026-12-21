@@ -468,4 +468,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyScoreLine(int correct, int total) {
     return '$correct of $total right';
   }
+
+  @override
+  String get subjectsTitle => 'Subjects';
+
+  @override
+  String get subjectsIntro =>
+      'Your subjects. Every exam you add picks from this list, so one subject keeps one name.';
+
+  @override
+  String get subjectsEmpty => 'No subjects yet. Add the first one below.';
+
+  @override
+  String get subjectsAdd => 'Add a subject';
+
+  @override
+  String get subjectsNameTitle => 'Subject name';
+
+  @override
+  String get subjectsNameLabel => 'Subject name';
+
+  @override
+  String subjectsDeleteBody(String name) {
+    return '$name is removed from your subject list.';
+  }
+
+  @override
+  String get subjectsDeleteBlockedTitle => 'It cannot be deleted';
+
+  @override
+  String subjectsDeleteBlockedBody(String name, int count) {
+    return '$name still has $count exams. Delete those exams or move them to another subject first.';
+  }
+
+  @override
+  String get settingsSubjects => 'Subjects';
+
+  @override
+  String get importSubjectLabel => 'Subject';
+
+  @override
+  String get importSubjectNew => 'New subject';
+
+  @override
+  String get importSubjectPick => 'Pick from your subjects';
+
+  @override
+  String get importSubjectHint => 'Type the subject name';
+
+  @override
+  String get settingsSubjectsHint =>
+      'The list you pick from when adding an exam';
 }
