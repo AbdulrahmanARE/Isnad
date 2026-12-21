@@ -211,5 +211,28 @@
       }
     }
   },
-  "runReadAll": "Read every question and answer"
+  "runReadAll": "Read every question and answer",
+  "runResume": "Continue the exam",
+  "runNoOpenAttempt": "There is no open attempt to continue",
+  "runLastScore": "Last score: {percent}%",
+  "@runLastScore": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "runResumeAction": "Continue",
+  "runStartNew": "Start over",
+  "runResumeProgress": "{answered} of {total} answered",
+  "@runResumeProgress": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

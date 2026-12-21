@@ -1,8 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/exam_repository.dart';
+import '../../data/exam_run_repository.dart';
 import '../../domain/models/exam.dart';
+import '../../domain/models/exam_run.dart';
 import '../../domain/models/question.dart';
 import '../../domain/models/question_option.dart';
 import 'exam_result_screen.dart';
@@ -11,19 +15,94 @@ import 'exam_run_state.dart';
 import 'run_models.dart';
 
 /// Solving one exam: one question at a time, instant feedback, a hint when the
-/// question has one, and a grid to jump around.
-class ExamRunScreen extends StatelessWidget {
-  const ExamRunScreen({super.key});
+/// question has one, and a grid to jump around. Every answer is saved, so the
+/// run can be picked up later from the home screen.
+class ExamRunScreen extends StatefulWidget {
+  const ExamRunScreen({super.key, this.examId, this.runId});
+
+  /// The exam this run belongs to; null only in tests that do not save.
+  final int? examId;
+
+  /// Set when this run already has a saved row; a new run gets one on the
+  /// first answer.
+  final int? runId;
 
   static Route<void> route({
     required Exam exam,
     required RunConfig config,
+    required int examId,
   }) {
     return MaterialPageRoute<void>(
       builder: (BuildContext context) => BlocProvider<ExamRunCubit>(
         create: (BuildContext context) => ExamRunCubit(exam, config),
-        child: const ExamRunScreen(),
+        child: ExamRunScreen(examId: examId),
       ),
+    );
+  }
+
+  /// Continues the attempt that is still open for this exam.
+  static Route<void> resumeRoute({required int examId}) {
+    return MaterialPageRoute<void>(
+      builder: (BuildContext context) => _ResumeLoader(examId: examId),
+    );
+  }
+
+  @override
+  State<ExamRunScreen> createState() => _ExamRunScreenState();
+}
+
+class _ExamRunScreenState extends State<ExamRunScreen> {
+  int? _runId;
+
+  @override
+  void initState() {
+    super.initState();
+    _runId = widget.runId;
+  }
+
+  Future<void> _save(ExamRunState state) async {
+    final int? examId = widget.examId;
+    if (examId == null) {
+      return;
+    }
+    final ExamRunRepository repository = getIt<ExamRunRepository>();
+    _runId ??= await repository.startRun(
+      ExamRun(
+        examId: examId,
+        config: state.config,
+        questionIds: state.questions
+            .map((RunQuestion question) => question.question.id)
+            .toList(growable: false),
+        answers: state.answers,
+        currentIndex: state.index,
+        total: state.total,
+      ),
+    );
+    await repository.saveProgress(
+      runId: _runId!,
+      answers: state.answers,
+      currentIndex: state.index,
+    );
+  }
+
+  Future<void> _finish(ExamRunState state) async {
+    if (widget.examId != null) {
+      if (_runId == null) {
+        await _save(state);
+      }
+      if (_runId != null) {
+        await getIt<ExamRunRepository>().finishRun(
+          runId: _runId!,
+          scorePercent: state.percent,
+          correctCount: state.correctCount,
+        );
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    await Navigator.of(context).push(
+      ExamResultScreen.route(cubit: context.read<ExamRunCubit>()),
     );
   }
 
@@ -31,60 +110,66 @@ class ExamRunScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return BlocBuilder<ExamRunCubit, ExamRunState>(
-      builder: (BuildContext context, ExamRunState state) {
-        final ExamRunCubit cubit = context.read<ExamRunCubit>();
-        final RunQuestion current = state.current;
-        final bool answered = state.currentAnswered;
+    return BlocListener<ExamRunCubit, ExamRunState>(
+      listenWhen: (ExamRunState previous, ExamRunState current) =>
+          previous.answers != current.answers ||
+          previous.index != current.index,
+      listener: (BuildContext context, ExamRunState state) => _save(state),
+      child: BlocBuilder<ExamRunCubit, ExamRunState>(
+        builder: (BuildContext context, ExamRunState state) {
+          final ExamRunCubit cubit = context.read<ExamRunCubit>();
+          final RunQuestion current = state.current;
+          final bool answered = state.currentAnswered;
 
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              state.exam.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            actions: <Widget>[
-              IconButton(
-                tooltip: l10n.runGrid,
-                onPressed: () => _openGrid(context, state),
-                icon: const Icon(Icons.grid_view_outlined),
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                state.exam.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              IconButton(
-                tooltip: l10n.runFinish,
-                onPressed: () => _finish(context, state),
-                icon: const Icon(Icons.flag_outlined),
-              ),
-            ],
-          ),
-          body: SafeArea(
-            child: Column(
-              children: <Widget>[
-                _ProgressHeader(state: state),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    children: <Widget>[
-                      _QuestionCard(
-                        question: current.question,
-                        options: current.options,
-                        selected: state.currentSelection,
-                        answered: answered,
-                        onSelect: cubit.select,
-                      ),
-                    ],
-                  ),
+              actions: <Widget>[
+                IconButton(
+                  tooltip: l10n.runGrid,
+                  onPressed: () => _openGrid(context, state),
+                  icon: const Icon(Icons.grid_view_outlined),
                 ),
-                _BottomBar(
-                  state: state,
-                  cubit: cubit,
-                  onFinish: () => _finish(context, state),
+                IconButton(
+                  tooltip: l10n.runFinish,
+                  onPressed: () => _finish(state),
+                  icon: const Icon(Icons.flag_outlined),
                 ),
               ],
             ),
-          ),
-        );
-      },
+            body: SafeArea(
+              child: Column(
+                children: <Widget>[
+                  _ProgressHeader(state: state),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                      children: <Widget>[
+                        _QuestionCard(
+                          question: current.question,
+                          options: current.options,
+                          selected: state.currentSelection,
+                          answered: answered,
+                          onSelect: cubit.select,
+                        ),
+                      ],
+                    ),
+                  ),
+                  _BottomBar(
+                    state: state,
+                    cubit: cubit,
+                    onFinish: () => _finish(state),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -98,12 +183,77 @@ class ExamRunScreen extends StatelessWidget {
       cubit.jumpTo(target);
     }
   }
+}
 
-  void _finish(BuildContext context, ExamRunState state) {
-    Navigator.of(context).push(
-      ExamResultScreen.route(cubit: context.read<ExamRunCubit>()),
+/// Loads the exam and its open attempt, then hands over to the run screen.
+class _ResumeLoader extends StatefulWidget {
+  const _ResumeLoader({required this.examId});
+
+  final int examId;
+
+  @override
+  State<_ResumeLoader> createState() => _ResumeLoaderState();
+}
+
+class _ResumeLoaderState extends State<_ResumeLoader> {
+  late final Future<_ResumeData?> _data = _load();
+
+  Future<_ResumeData?> _load() async {
+    final Exam? exam = await getIt<ExamRepository>().loadExam(widget.examId);
+    if (exam == null) {
+      return null;
+    }
+    final ExamRun? run = await getIt<ExamRunRepository>().openRun(
+      widget.examId,
+    );
+    if (run == null) {
+      return null;
+    }
+    return _ResumeData(exam: exam, run: run);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return FutureBuilder<_ResumeData?>(
+      future: _data,
+      builder: (BuildContext context, AsyncSnapshot<_ResumeData?> snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final _ResumeData? data = snapshot.data;
+        if (data == null) {
+          return Scaffold(
+            appBar: AppBar(title: Text(l10n.runResume)),
+            body: Center(child: Text(l10n.runNoOpenAttempt)),
+          );
+        }
+        return BlocProvider<ExamRunCubit>(
+          create: (BuildContext context) => ExamRunCubit.restore(
+            data.exam,
+            data.run.config,
+            questionIds: data.run.questionIds,
+            answers: data.run.answers,
+            index: data.run.currentIndex,
+          ),
+          child: ExamRunScreen(
+            examId: widget.examId,
+            runId: data.run.id,
+          ),
+        );
+      },
     );
   }
+}
+
+class _ResumeData {
+  const _ResumeData({required this.exam, required this.run});
+
+  final Exam exam;
+  final ExamRun run;
 }
 
 class _ProgressHeader extends StatelessWidget {

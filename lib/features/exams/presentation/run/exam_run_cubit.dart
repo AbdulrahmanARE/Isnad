@@ -14,6 +14,17 @@ class ExamRunCubit extends Cubit<ExamRunState> {
       : _random = random ?? Random(),
         super(_build(exam, config, random ?? Random()));
 
+  /// Picks an unfinished attempt back up exactly where it stopped.
+  ExamRunCubit.restore(
+    Exam exam,
+    RunConfig config, {
+    required List<String> questionIds,
+    required Map<int, Set<String>> answers,
+    required int index,
+    Random? random,
+  })  : _random = random ?? Random(),
+        super(_restore(exam, config, questionIds, answers, index));
+
   final Random _random;
 
   static ExamRunState _build(Exam exam, RunConfig config, Random random) {
@@ -48,6 +59,39 @@ class ExamRunCubit extends Cubit<ExamRunState> {
       questions: questions,
       answers: <int, Set<String>>{},
       index: 0,
+    );
+  }
+
+  /// The questions of this attempt in order, for saving.
+  List<String> get questionIds =>
+      state.questions.map((RunQuestion q) => q.question.id).toList();
+
+  static ExamRunState _restore(
+    Exam exam,
+    RunConfig config,
+    List<String> questionIds,
+    Map<int, Set<String>> answers,
+    int index,
+  ) {
+    final Map<String, Question> byId = <String, Question>{
+      for (final Question question in exam.questions) question.id: question,
+    };
+    final List<RunQuestion> questions = <RunQuestion>[
+      for (final String id in questionIds)
+        if (byId[id] != null)
+          RunQuestion(question: byId[id]!, options: byId[id]!.options),
+    ];
+    final Map<int, Set<String>> kept = <int, Set<String>>{
+      for (final MapEntry<int, Set<String>> entry in answers.entries)
+        if (entry.key >= 0 && entry.key < questions.length) entry.key: entry.value,
+    };
+
+    return ExamRunState(
+      exam: exam,
+      config: config,
+      questions: questions,
+      answers: kept,
+      index: index.clamp(0, questions.isEmpty ? 0 : questions.length - 1),
     );
   }
 

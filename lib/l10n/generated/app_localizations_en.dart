@@ -361,4 +361,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get runReadAll => 'Read every question and answer';
+
+  @override
+  String get runResume => 'Continue the exam';
+
+  @override
+  String get runNoOpenAttempt => 'There is no open attempt to continue';
+
+  @override
+  String runLastScore(int percent) {
+    return 'Last score: $percent%';
+  }
+
+  @override
+  String get runResumeAction => 'Continue';
+
+  @override
+  String get runStartNew => 'Start over';
+
+  @override
+  String runResumeProgress(int answered, int total) {
+    return '$answered of $total answered';
+  }
 }

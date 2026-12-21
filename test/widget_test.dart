@@ -4,6 +4,7 @@ import 'package:isnad/core/database/app_database.dart';
 import 'package:isnad/core/di/injection.dart';
 import 'package:isnad/core/settings/settings_cubit.dart';
 import 'package:isnad/features/exams/data/exam_repository.dart';
+import 'package:isnad/features/exams/data/exam_run_repository.dart';
 import 'package:isnad/features/exams/presentation/list/exam_list_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -25,8 +26,14 @@ void main() {
       ..registerLazySingleton<ExamRepository>(
         () => ExamRepository(getIt<AppDatabase>()),
       )
+      ..registerLazySingleton<ExamRunRepository>(
+        () => ExamRunRepository(getIt<AppDatabase>()),
+      )
       ..registerFactory<ExamListCubit>(
-        () => ExamListCubit(getIt<ExamRepository>()),
+        () => ExamListCubit(
+          getIt<ExamRepository>(),
+          getIt<ExamRunRepository>(),
+        ),
       );
   });
 

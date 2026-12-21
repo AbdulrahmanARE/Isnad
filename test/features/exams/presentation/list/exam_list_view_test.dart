@@ -2,6 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isnad/core/database/app_database.dart';
 import 'package:isnad/features/exams/data/exam_repository.dart';
+import 'package:isnad/features/exams/data/exam_run_repository.dart';
+import 'package:isnad/features/exams/domain/models/exam_run.dart';
+import 'package:isnad/features/exams/presentation/run/run_models.dart';
 import 'package:isnad/features/exams/domain/models/exam.dart';
 import 'package:isnad/features/exams/domain/models/question.dart';
 import 'package:isnad/features/exams/domain/models/question_option.dart';
@@ -41,12 +44,14 @@ void main() {
 
   late AppDatabase database;
   late ExamRepository repository;
+  late ExamRunRepository runs;
   late ExamListCubit cubit;
 
   setUp(() async {
     database = await AppDatabase.open(path: inMemoryDatabasePath);
     repository = ExamRepository(database);
-    cubit = ExamListCubit(repository);
+    runs = ExamRunRepository(database);
+    cubit = ExamListCubit(repository, runs);
   });
 
   tearDown(() async {
@@ -82,6 +87,33 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('لسه مفيش امتحانات'), findsOneWidget);
+  });
+
+  testWidgets('shows a continue banner for an unfinished attempt', (
+    WidgetTester tester,
+  ) async {
+    final int examId = await repository.saveExam(buildExam());
+    await runs.startRun(
+      ExamRun(
+        examId: examId,
+        config: const RunConfig(
+          filter: RunQuestionFilter.all,
+          shuffleQuestions: false,
+          shuffleOptions: false,
+          count: 1,
+        ),
+        questionIds: const <String>['q_001'],
+        answers: <int, Set<String>>{
+          0: <String>{'b'},
+        },
+        currentIndex: 0,
+        total: 1,
+      ),
+    );
+    await pumpList(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('كمل الامتحان'), findsOneWidget);
   });
 
   testWidgets('lists a saved exam with its subject and question count', (

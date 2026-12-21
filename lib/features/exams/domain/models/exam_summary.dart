@@ -8,6 +8,8 @@ class ExamSummary extends Equatable {
     required this.subjectName,
     required this.questionCount,
     required this.importedAt,
+    this.lastScorePercent,
+    this.hasOpenRun = false,
   });
 
   final int id;
@@ -16,6 +18,12 @@ class ExamSummary extends Equatable {
   final int questionCount;
   final DateTime importedAt;
 
+  /// The score of the newest finished attempt, if there is one.
+  final int? lastScorePercent;
+
+  /// True when an attempt is still open and can be continued.
+  final bool hasOpenRun;
+
   @override
   List<Object?> get props => [
         id,
@@ -23,5 +31,7 @@ class ExamSummary extends Equatable {
         subjectName,
         questionCount,
         importedAt,
+        lastScorePercent,
+        hasOpenRun,
       ];
 }

@@ -1,4 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:isnad/core/database/app_database.dart';
+import 'package:isnad/core/di/injection.dart';
+import 'package:isnad/features/exams/data/exam_repository.dart';
+import 'package:isnad/features/exams/data/exam_run_repository.dart';
+import 'package:isnad/features/exams/domain/models/exam_run.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isnad/features/exams/domain/models/exam.dart';
 import 'package:isnad/features/exams/domain/models/question.dart';
@@ -8,6 +13,7 @@ import 'package:isnad/features/exams/presentation/run/exam_run_screen.dart';
 import 'package:isnad/features/exams/presentation/run/run_models.dart';
 import 'package:isnad/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Exam buildExam() {
   return Exam(
@@ -44,6 +50,11 @@ Exam buildExam() {
 }
 
 void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfiNoIsolate;
+  });
+
   Future<void> pumpRun(WidgetTester tester) async {
     final ExamRunCubit cubit = ExamRunCubit(
       buildExam(),
@@ -123,6 +134,58 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('النتيجة'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
+  });
+
+  testWidgets('saves every answer so the attempt can be continued', (
+    WidgetTester tester,
+  ) async {
+    final AppDatabase database =
+        await AppDatabase.open(path: inMemoryDatabasePath);
+    await getIt.reset();
+    final ExamRepository exams = ExamRepository(database);
+    getIt
+      ..registerSingleton<AppDatabase>(database)
+      ..registerLazySingleton<ExamRepository>(() => exams)
+      ..registerLazySingleton<ExamRunRepository>(
+        () => ExamRunRepository(database),
+      );
+    final int examId = await exams.saveExam(buildExam());
+
+    final ExamRunCubit cubit = ExamRunCubit(
+      buildExam(),
+      const RunConfig(
+        filter: RunQuestionFilter.all,
+        shuffleQuestions: false,
+        shuffleOptions: false,
+        count: 10,
+      ),
+    );
+    await tester.pumpWidget(
+      BlocProvider<ExamRunCubit>.value(
+        value: cubit,
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ExamRunScreen(examId: examId),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Temperature'));
+    await tester.pumpAndSettle();
+
+    final ExamRun? open = await getIt<ExamRunRepository>().openRun(examId);
+    expect(open, isNotNull);
+    expect(open!.answers[0], <String>{'b'});
+
+    await cubit.close();
+    await getIt.reset();
+    await database.close();
   });
 
   testWidgets('shows the hint only when asked', (WidgetTester tester) async {

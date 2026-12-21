@@ -727,6 +727,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read every question and answer'**
   String get runReadAll;
+
+  /// No description provided for @runResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue the exam'**
+  String get runResume;
+
+  /// No description provided for @runNoOpenAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no open attempt to continue'**
+  String get runNoOpenAttempt;
+
+  /// No description provided for @runLastScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Last score: {percent}%'**
+  String runLastScore(int percent);
+
+  /// No description provided for @runResumeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get runResumeAction;
+
+  /// No description provided for @runStartNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get runStartNew;
+
+  /// No description provided for @runResumeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{answered} of {total} answered'**
+  String runResumeProgress(int answered, int total);
 }
 
 class _AppLocalizationsDelegate

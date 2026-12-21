@@ -116,6 +116,26 @@ void main() {
     cubit.close();
   });
 
+  test('restores an attempt with its answers and its place', () {
+    final ExamRunCubit cubit = ExamRunCubit.restore(
+      buildExam(),
+      config(),
+      questionIds: <String>['q3', 'q1'],
+      answers: <int, Set<String>>{
+        0: <String>{'true'},
+      },
+      index: 1,
+    );
+
+    expect(cubit.state.total, 2);
+    expect(cubit.state.questions.first.question.id, 'q3');
+    expect(cubit.state.answers[0], <String>{'true'});
+    expect(cubit.state.index, 1);
+    expect(cubit.state.correctCount, 1);
+
+    cubit.close();
+  });
+
   test('a smaller count picks that many questions', () {
     final ExamRunCubit cubit = ExamRunCubit(buildExam(), config(count: 2));
 
