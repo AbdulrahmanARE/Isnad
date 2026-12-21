@@ -508,15 +508,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importSubjectLabel => 'Subject';
 
   @override
-  String get importSubjectNew => 'New subject';
-
-  @override
-  String get importSubjectPick => 'Pick from your subjects';
-
-  @override
-  String get importSubjectHint => 'Type the subject name';
-
-  @override
   String get settingsSubjectsHint =>
-      'The list you pick from when adding an exam';
+      'The subjects you pick from when you add an exam';
+
+  @override
+  String get importSubjectNone =>
+      'You have no subjects yet. Add one in settings first.';
+
+  @override
+  String get importSubjectManage => 'Open subjects';
+
+  @override
+  String importSubjectFromFile(String name) {
+    return 'Subject in the file: $name';
+  }
+
+  @override
+  String get importSubjectRequired => 'Pick a subject before saving.';
 }

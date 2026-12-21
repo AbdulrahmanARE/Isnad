@@ -31,6 +31,9 @@ class ImportExamCubit extends Cubit<ImportExamState> {
       return;
     }
 
+    // The list belongs to the user, not to the file, so a new parse keeps it.
+    final List<String> known = state.subjects;
+
     emit(ImportExamState.parsing(sourceName: sourceName));
 
     final Object? decoded;
@@ -49,6 +52,7 @@ class ImportExamCubit extends Cubit<ImportExamState> {
             ],
           ),
           sourceName: sourceName,
+          subjects: known,
         ),
       );
       return;
@@ -56,29 +60,31 @@ class ImportExamCubit extends Cubit<ImportExamState> {
 
     final ExamParseResult parsed = _parser.parse(decoded);
     final String parsedSubject = parsed.exam?.subject.name ?? '';
-    final List<String> known = state.subjects;
     emit(
       ImportExamState.ready(
         parsed,
         sourceName: sourceName,
         title: parsed.exam?.title ?? '',
-        subject: parsedSubject,
+        subject: _subjectFor(parsedSubject, known),
         subjects: known,
       ),
     );
-    // A subject the user already has wins over the exact JSON spelling.
-    for (final String name in known) {
-      if (name.trim().toLowerCase() == parsedSubject.trim().toLowerCase() &&
-          name != parsedSubject) {
-        emit(state.copyWith(subject: name));
-        break;
-      }
-    }
   }
 
-  /// The user can rename the exam before it is saved; the name inside the JSON
-  /// is only the starting point.
-  /// Loads the subject names the user already has, for the picker.
+  /// The exam is filed under a subject the user already has. The name inside
+  /// the JSON only decides which one when it matches; otherwise the user picks
+  /// from the list, or adds the subject in settings first.
+  String _subjectFor(String parsedSubject, List<String> known) {
+    final String wanted = parsedSubject.trim().toLowerCase();
+    for (final String name in known) {
+      if (name.trim().toLowerCase() == wanted) {
+        return name;
+      }
+    }
+    return known.length == 1 ? known.single : '';
+  }
+
+  /// Loads the subjects the user keeps in settings, for the picker.
   Future<void> loadSubjects() async {
     final SubjectRepository? subjectRepository = _subjects;
     final List<String> subjects = subjectRepository == null
@@ -89,7 +95,15 @@ class ImportExamCubit extends Cubit<ImportExamState> {
     if (isClosed) {
       return;
     }
-    emit(state.withSubjects(subjects));
+    // Keep the current pick only while it is still one of the user's
+    // subjects; with a single subject there is nothing to choose.
+    final String current = state.subject;
+    final String subject = subjects.contains(current)
+        ? current
+        : subjects.length == 1
+        ? subjects.single
+        : '';
+    emit(state.withSubjects(subjects, subject));
   }
 
   /// The subject comes from the user's own list, not from the JSON, so one
@@ -115,12 +129,16 @@ class ImportExamCubit extends Cubit<ImportExamState> {
       return false;
     }
 
+    // Nothing is saved under a subject the user has not picked, so the list in
+    // settings stays the only place a subject can come from.
+    final String subject = current.subject.trim();
+    if (subject.isEmpty) {
+      return false;
+    }
+
     final Exam exam = result.exam!;
     final String title =
         current.title.trim().isEmpty ? exam.title : current.title.trim();
-    final String subject = current.subject.trim().isEmpty
-        ? exam.subject.name
-        : current.subject.trim();
     final Exam toSave = Exam(
       title: title,
       description: exam.description,
@@ -135,22 +153,24 @@ class ImportExamCubit extends Cubit<ImportExamState> {
         result,
         sourceName: current.sourceName,
         title: title,
+        subject: subject,
+        subjects: current.subjects,
       ),
     );
     final int examId = await _repository.saveExam(toSave);
-    // The subject joins the user's list, so it shows up in settings and in the
-    // picker from now on.
-    await _subjects?.add(subject);
     emit(
       ImportExamState.saved(
         examId,
         result,
         sourceName: current.sourceName,
         title: title,
+        subject: subject,
+        subjects: current.subjects,
       ),
     );
     return true;
   }
 
-  void reset() => emit(const ImportExamState.idle());
+  void reset() =>
+      emit(const ImportExamState.idle().withSubjects(state.subjects, ''));
 }

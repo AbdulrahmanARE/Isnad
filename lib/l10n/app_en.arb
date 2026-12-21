@@ -322,8 +322,16 @@
   },
   "settingsSubjects": "Subjects",
   "importSubjectLabel": "Subject",
-  "importSubjectNew": "New subject",
-  "importSubjectPick": "Pick from your subjects",
-  "importSubjectHint": "Type the subject name",
-  "settingsSubjectsHint": "The list you pick from when adding an exam"
+  "settingsSubjectsHint": "The subjects you pick from when you add an exam",
+  "importSubjectNone": "You have no subjects yet. Add one in settings first.",
+  "importSubjectManage": "Open subjects",
+  "importSubjectFromFile": "Subject in the file: {name}",
+  "importSubjectRequired": "Pick a subject before saving.",
+  "@importSubjectFromFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

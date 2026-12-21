@@ -503,15 +503,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importSubjectLabel => 'المادة';
 
   @override
-  String get importSubjectNew => 'مادة جديدة';
-
-  @override
-  String get importSubjectPick => 'اختار من المواد';
-
-  @override
-  String get importSubjectHint => 'اكتب اسم المادة';
-
-  @override
   String get settingsSubjectsHint =>
       'قايمة المواد اللي بتختار منها وقت إضافة امتحان';
+
+  @override
+  String get importSubjectNone =>
+      'لسه مفيش مواد عندك. ضيف مادة من الإعدادات الأول.';
+
+  @override
+  String get importSubjectManage => 'افتح المواد';
+
+  @override
+  String importSubjectFromFile(String name) {
+    return 'المادة في الملف: $name';
+  }
+
+  @override
+  String get importSubjectRequired => 'اختار المادة الأول عشان تحفظ.';
 }

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../subjects/presentation/subjects_screen.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/exam_parser.dart';
 import '../../domain/models/exam_issue.dart';
@@ -249,15 +250,25 @@ class _ResultSection extends StatelessWidget {
             color: theme.colorScheme.tertiary,
           ),
         const SizedBox(height: 16),
-        if (state.canImport)
+        if (state.canImport) ...<Widget>[
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: () => context.read<ImportExamCubit>().save(),
+              onPressed: state.hasSubject
+                  ? () => context.read<ImportExamCubit>().save()
+                  : null,
               icon: const Icon(Icons.save_outlined),
               label: Text(l10n.importSave),
             ),
           ),
+          if (!state.hasSubject) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(
+              l10n.importSubjectRequired,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ],
+        ],
       ],
     );
   }
@@ -313,96 +324,78 @@ class _IssueGroup extends StatelessWidget {
   }
 }
 
-/// Picks the subject from the user's own list, or types a new one. The JSON
-/// subject is only the starting suggestion.
-class _SubjectPicker extends StatefulWidget {
+/// Picks the subject from the list the user keeps in settings. The name inside
+/// the JSON only decides which one when it matches; nothing here adds a
+/// subject, so that list stays the one place subjects come from.
+class _SubjectPicker extends StatelessWidget {
   const _SubjectPicker({required this.state});
 
   final ImportExamState state;
 
   @override
-  State<_SubjectPicker> createState() => _SubjectPickerState();
-}
-
-class _SubjectPickerState extends State<_SubjectPicker> {
-  static const String _newValue = '__new__';
-
-  final TextEditingController _controller = TextEditingController();
-  bool _typing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.text = widget.state.subject;
-    _typing = widget.state.subject.isEmpty ||
-        !widget.state.subjects.contains(widget.state.subject);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
     final ImportExamCubit cubit = context.read<ImportExamCubit>();
-    final List<String> subjects = <String>[
-      ...widget.state.subjects,
-      if (widget.state.subject.isNotEmpty &&
-          !widget.state.subjects.contains(widget.state.subject))
-        widget.state.subject,
-    ];
+    final List<String> subjects = state.subjects;
 
-    if (_typing) {
-      return TextField(
-        controller: _controller,
-        onChanged: cubit.setSubject,
-        decoration: InputDecoration(
-          labelText: l10n.importSubjectLabel,
-          hintText: l10n.importSubjectHint,
-          border: const OutlineInputBorder(),
-          prefixIcon: const Icon(Icons.menu_book_outlined),
-          suffixIcon: subjects.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: l10n.importSubjectPick,
-                  icon: const Icon(Icons.list),
-                  onPressed: () => setState(() => _typing = false),
-                ),
-        ),
+    if (subjects.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(l10n.importSubjectNone, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () async {
+              await Navigator.of(context).push(SubjectsScreen.route());
+              if (context.mounted) {
+                await cubit.loadSubjects();
+              }
+            },
+            icon: const Icon(Icons.menu_book_outlined),
+            label: Text(l10n.importSubjectManage),
+          ),
+        ],
       );
     }
 
-    return DropdownButtonFormField<String>(
-      initialValue: widget.state.subject.isEmpty
-          ? (subjects.isEmpty ? null : subjects.first)
-          : widget.state.subject,
-      decoration: InputDecoration(
-        labelText: l10n.importSubjectLabel,
-        border: const OutlineInputBorder(),
-        prefixIcon: const Icon(Icons.menu_book_outlined),
-      ),
-      items: <DropdownMenuItem<String>>[
-        for (final String subject in subjects)
-          DropdownMenuItem<String>(value: subject, child: Text(subject)),
-        DropdownMenuItem<String>(
-          value: _newValue,
-          child: Text(l10n.importSubjectNew),
+    final String inFile = state.result?.exam?.subject.name ?? '';
+    final bool fileSubjectIsKnown = inFile.trim().isEmpty ||
+        subjects.any(
+          (String name) =>
+              name.trim().toLowerCase() == inFile.trim().toLowerCase(),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        DropdownButtonFormField<String>(
+          // A new key per pick keeps the field showing what the cubit holds.
+          key: ValueKey<String>('import-subject-${state.subject}'),
+          initialValue: subjects.contains(state.subject) ? state.subject : null,
+          decoration: InputDecoration(
+            labelText: l10n.importSubjectLabel,
+            border: const OutlineInputBorder(),
+            prefixIcon: const Icon(Icons.menu_book_outlined),
+          ),
+          items: <DropdownMenuItem<String>>[
+            for (final String subject in subjects)
+              DropdownMenuItem<String>(value: subject, child: Text(subject)),
+          ],
+          onChanged: (String? value) {
+            if (value != null) {
+              cubit.setSubject(value);
+            }
+          },
         ),
+        if (!fileSubjectIsKnown) ...<Widget>[
+          const SizedBox(height: 8),
+          Text(
+            l10n.importSubjectFromFile(inFile),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ],
-      onChanged: (String? value) {
-        if (value == null) {
-          return;
-        }
-        if (value == _newValue) {
-          _controller.text = '';
-          setState(() => _typing = true);
-          return;
-        }
-        cubit.setSubject(value);
-      },
     );
   }
 }
