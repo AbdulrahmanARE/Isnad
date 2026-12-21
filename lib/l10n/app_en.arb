@@ -342,5 +342,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "importPromptStep": "1. The prompt",
+  "importImportStep": "2. Import the exam",
+  "importPromptHint": "Copy the prompt and send it to an AI with your material; it hands you a JSON file back.",
+  "importPromptOpen": "See the whole prompt",
+  "importPromptCopied": "Prompt copied. Send it to the AI with your material, then import the file below."
 }

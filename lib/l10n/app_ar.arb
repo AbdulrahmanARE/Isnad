@@ -342,5 +342,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "importPromptStep": "١. البرومبت",
+  "importImportStep": "٢. استورد الامتحان",
+  "importPromptHint": "انسخ البرومبت وابعته للـ AI مع مادتك، وهو بيرجعلك ملف JSON.",
+  "importPromptOpen": "شوف البرومبت كامل",
+  "importPromptCopied": "البرومبت اتنسخ. ابعته للـ AI مع مادتك، وبعدين استورد الملف من تحت."
 }

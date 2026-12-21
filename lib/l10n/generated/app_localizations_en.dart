@@ -153,7 +153,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importCopyPrompt => 'Copy the prompt';
 
   @override
-  String get importPromptCopied => 'Prompt copied';
+  String get importPromptCopied =>
+      'Prompt copied. Send it to the AI with your material, then import the file below.';
 
   @override
   String get promptTitle => 'The prompt';
@@ -533,4 +534,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String resultDuration(String duration) {
     return 'Time: $duration';
   }
+
+  @override
+  String get importPromptStep => '1. The prompt';
+
+  @override
+  String get importImportStep => '2. Import the exam';
+
+  @override
+  String get importPromptHint =>
+      'Copy the prompt and send it to an AI with your material; it hands you a JSON file back.';
+
+  @override
+  String get importPromptOpen => 'See the whole prompt';
 }

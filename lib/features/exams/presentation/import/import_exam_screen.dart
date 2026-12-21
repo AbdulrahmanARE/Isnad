@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,10 +46,12 @@ class _ImportExamViewState extends State<_ImportExamView> {
   final TextEditingController _controller = TextEditingController();
   final TextEditingController _titleController = TextEditingController();
   ImportMode _mode = ImportMode.file;
+  String? _prompt;
 
   @override
   void initState() {
     super.initState();
+    _loadPrompt();
     // The picker needs the user's subjects before anything is pasted.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -62,6 +65,29 @@ class _ImportExamViewState extends State<_ImportExamView> {
     _controller.dispose();
     _titleController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadPrompt() async {
+    final String text = await rootBundle.loadString('assets/prompt_v1.md');
+    if (mounted) {
+      setState(() => _prompt = text);
+    }
+  }
+
+  /// The prompt is the first thing an exam needs, so it is copied from here
+  /// rather than from a screen the user has to find.
+  Future<void> _copyPrompt() async {
+    // Loaded up front when it can be, and on demand otherwise.
+    final String prompt =
+        _prompt ?? await rootBundle.loadString('assets/prompt_v1.md');
+    _prompt = prompt;
+    await Clipboard.setData(ClipboardData(text: prompt));
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).importPromptCopied)),
+    );
   }
 
   Future<void> _pickFile() async {
@@ -88,16 +114,7 @@ class _ImportExamViewState extends State<_ImportExamView> {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.importTitle),
-        actions: <Widget>[
-          IconButton(
-            onPressed: () => Navigator.of(context).push(PromptScreen.route()),
-            icon: const Icon(Icons.description_outlined),
-            tooltip: l10n.promptTitle,
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(l10n.importTitle)),
       body: BlocConsumer<ImportExamCubit, ImportExamState>(
         listenWhen: (ImportExamState previous, ImportExamState current) =>
             current.result?.exam != null &&
@@ -111,6 +128,41 @@ class _ImportExamViewState extends State<_ImportExamView> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: <Widget>[
+              _StepHeader(text: l10n.importPromptStep),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        l10n.importPromptHint,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.tonalIcon(
+                          onPressed: _copyPrompt,
+                          icon: const Icon(Icons.copy_all_outlined),
+                          label: Text(l10n.importCopyPrompt),
+                        ),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          onPressed: () => Navigator.of(context)
+                              .push(PromptScreen.route()),
+                          child: Text(l10n.importPromptOpen),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              _StepHeader(text: l10n.importImportStep),
+              const SizedBox(height: 8),
               SegmentedButton<ImportMode>(
                 segments: <ButtonSegment<ImportMode>>[
                   ButtonSegment<ImportMode>(
@@ -186,6 +238,28 @@ class _ImportExamViewState extends State<_ImportExamView> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// One numbered step of building an exam: the prompt first, then the import.
+class _StepHeader extends StatelessWidget {
+  const _StepHeader({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        text,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
