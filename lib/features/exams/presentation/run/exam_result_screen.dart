@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../domain/models/question.dart';
 import 'exam_run_cubit.dart';
 import 'exam_run_state.dart';
@@ -39,102 +40,113 @@ class ExamResultScreen extends StatelessWidget {
         final int firstWrong = _firstWrongIndex(state);
 
         return Scaffold(
-          appBar: AppBar(title: Text(l10n.resultTitle)),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
-            children: <Widget>[
-              Center(
-                child: Column(
-                  children: <Widget>[
-                    Text(
-                      '${state.percent}%',
-                      style: theme.textTheme.displayMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: theme.colorScheme.primary,
+              body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            AppHeader(
+              title: l10n.resultTitle,
+              onBack: () => Navigator.of(context).maybePop(),
+            ),
+            Expanded(
+              child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+                    children: <Widget>[
+                      Center(
+                        child: Column(
+                          children: <Widget>[
+                            Text(
+                              '${state.percent}%',
+                              style: theme.textTheme.displayMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.resultPercent,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.resultPercent,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      const SizedBox(height: 24),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: _StatCard(
+                              label: l10n.resultCorrect,
+                              value: '${state.correctCount}',
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _StatCard(
+                              label: l10n.resultWrong,
+                              value: '${state.wrongCount}',
+                              color: theme.colorScheme.error,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _StatCard(
+                              label: l10n.resultUnanswered,
+                              value: '${state.unansweredCount}',
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.resultCorrect,
-                      value: '${state.correctCount}',
-                      color: theme.colorScheme.primary,
-                    ),
+                      if (elapsedSeconds > 0) ...<Widget>[
+                        const SizedBox(height: 16),
+                        Center(
+                          child: Text(
+                            l10n.resultDuration(formatElapsed(elapsedSeconds)),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      Text(l10n.resultByType, style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 12),
+                      _TypeAccuracy(
+                        label: l10n.resultMcq,
+                        correct: state.typeCorrect(QuestionType.mcq),
+                        total: state.typeTotal(QuestionType.mcq),
+                      ),
+                      const SizedBox(height: 12),
+                      _TypeAccuracy(
+                        label: l10n.resultTf,
+                        correct: state.typeCorrect(QuestionType.tf),
+                        total: state.typeTotal(QuestionType.tf),
+                      ),
+                      const SizedBox(height: 28),
+                      if (firstWrong >= 0)
+                        OutlinedButton(
+                          onPressed: () {
+                            cubit.jumpTo(firstWrong);
+                            Navigator.of(context).pop();
+                          },
+                          child: Text(l10n.resultReviewWrong),
+                        ),
+                      const SizedBox(height: 8),
+                      FilledButton(
+                        onPressed: () {
+                          cubit.restart();
+                          Navigator.of(context).pop();
+                        },
+                        child: Text(l10n.resultRestart),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.resultWrong,
-                      value: '${state.wrongCount}',
-                      color: theme.colorScheme.error,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.resultUnanswered,
-                      value: '${state.unansweredCount}',
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              if (elapsedSeconds > 0) ...<Widget>[
-                const SizedBox(height: 16),
-                Center(
-                  child: Text(
-                    l10n.resultDuration(formatElapsed(elapsedSeconds)),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 24),
-              Text(l10n.resultByType, style: theme.textTheme.titleSmall),
-              const SizedBox(height: 12),
-              _TypeAccuracy(
-                label: l10n.resultMcq,
-                correct: state.typeCorrect(QuestionType.mcq),
-                total: state.typeTotal(QuestionType.mcq),
-              ),
-              const SizedBox(height: 12),
-              _TypeAccuracy(
-                label: l10n.resultTf,
-                correct: state.typeCorrect(QuestionType.tf),
-                total: state.typeTotal(QuestionType.tf),
-              ),
-              const SizedBox(height: 28),
-              if (firstWrong >= 0)
-                OutlinedButton(
-                  onPressed: () {
-                    cubit.jumpTo(firstWrong);
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(l10n.resultReviewWrong),
-                ),
-              const SizedBox(height: 8),
-              FilledButton(
-                onPressed: () {
-                  cubit.restart();
-                  Navigator.of(context).pop();
-                },
-                child: Text(l10n.resultRestart),
-              ),
-            ],
-          ),
+            ),
+          ],
+        ),
+      ),
         );
       },
     );

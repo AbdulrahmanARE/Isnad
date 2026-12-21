@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/app_header.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
 /// Shows the generation prompt on its own, exactly as it should be sent to an
@@ -56,43 +57,54 @@ class _PromptScreenState extends State<PromptScreen> {
     final String? prompt = _prompt;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.promptTitle)),
-      body: prompt == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: <Widget>[
-                Text(
-                  l10n.promptIntro,
-                  style: theme.textTheme.titleSmall,
-                ),
-                const SizedBox(height: 12),
-                _Step(number: 1, text: l10n.promptStep1, theme: theme),
-                const SizedBox(height: 8),
-                _Step(number: 2, text: l10n.promptStep2, theme: theme),
-                const SizedBox(height: 8),
-                _Step(number: 3, text: l10n.promptStep3, theme: theme),
-                const SizedBox(height: 20),
-                Text(
-                  l10n.promptTitle,
-                  style: theme.textTheme.titleSmall,
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: theme.colorScheme.outlineVariant),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: SelectableText(
-                    prompt,
-                    style: const TextStyle(fontSize: 12, height: 1.5),
-                  ),
-                ),
-                const SizedBox(height: 80),
-              ],
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            AppHeader(
+              title: l10n.promptTitle,
+              onBack: () => Navigator.of(context).maybePop(),
             ),
+            Expanded(
+              child: prompt == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: <Widget>[
+                    Text(
+                      l10n.promptIntro,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 12),
+                    _Step(number: 1, text: l10n.promptStep1, theme: theme),
+                    const SizedBox(height: 8),
+                    _Step(number: 2, text: l10n.promptStep2, theme: theme),
+                    const SizedBox(height: 8),
+                    _Step(number: 3, text: l10n.promptStep3, theme: theme),
+                    const SizedBox(height: 20),
+                    Text(
+                      l10n.promptTitle,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: theme.colorScheme.outlineVariant),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: SelectableText(
+                        prompt,
+                        style: const TextStyle(fontSize: 12, height: 1.5),
+                      ),
+                    ),
+                        const SizedBox(height: 80),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
       floatingActionButton: prompt == null
           ? null
           : FloatingActionButton.extended(

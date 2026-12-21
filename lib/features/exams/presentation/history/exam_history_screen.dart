@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/models/exam.dart';
 import '../../domain/models/exam_run.dart';
@@ -31,57 +32,68 @@ class ExamHistoryScreen extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.historyTitle)),
-      body: BlocBuilder<ExamHistoryCubit, ExamHistoryState>(
-        builder: (BuildContext context, ExamHistoryState state) {
-          final ExamHistoryCubit cubit = context.read<ExamHistoryCubit>();
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            AppHeader(
+              title: l10n.historyTitle,
+              onBack: () => Navigator.of(context).maybePop(),
+            ),
+            Expanded(
+              child: BlocBuilder<ExamHistoryCubit, ExamHistoryState>(
+                builder: (BuildContext context, ExamHistoryState state) {
+                  final ExamHistoryCubit cubit = context.read<ExamHistoryCubit>();
 
-          return switch (state.status) {
-            ExamHistoryStatus.loading =>
-              const Center(child: CircularProgressIndicator()),
-            ExamHistoryStatus.failure => Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Text(l10n.examListError),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: cubit.load,
-                      child: Text(l10n.examListRetry),
-                    ),
-                  ],
-                ),
-              ),
-            ExamHistoryStatus.ready => RefreshIndicator(
-                onRefresh: cubit.load,
-                child: state.runs.isEmpty
-                    ? ListView(
-                        padding: const EdgeInsets.all(24),
-                        children: <Widget>[
-                          const SizedBox(height: 80),
-                          Center(
-                            child: Text(
-                              l10n.historyEmpty,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ],
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: state.runs.length,
-                        separatorBuilder: (BuildContext context, int index) =>
+                  return switch (state.status) {
+                    ExamHistoryStatus.loading =>
+                      const Center(child: CircularProgressIndicator()),
+                    ExamHistoryStatus.failure => Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Text(l10n.examListError),
                             const SizedBox(height: 12),
-                        itemBuilder: (BuildContext context, int index) {
-                          return _RunTile(
-                            run: state.runs[index],
-                            exam: state.exam,
-                          );
-                        },
+                            OutlinedButton(
+                              onPressed: cubit.load,
+                              child: Text(l10n.examListRetry),
+                            ),
+                          ],
+                        ),
                       ),
+                    ExamHistoryStatus.ready => RefreshIndicator(
+                        onRefresh: cubit.load,
+                        child: state.runs.isEmpty
+                            ? ListView(
+                                padding: const EdgeInsets.all(24),
+                                children: <Widget>[
+                                  const SizedBox(height: 80),
+                                  Center(
+                                    child: Text(
+                                      l10n.historyEmpty,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : ListView.separated(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: state.runs.length,
+                                separatorBuilder: (BuildContext context, int index) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (BuildContext context, int index) {
+                                  return _RunTile(
+                                    run: state.runs[index],
+                                    exam: state.exam,
+                                  );
+                                },
+                              ),
+                      ),
+                  };
+                },
               ),
-          };
-        },
+            ),
+          ],
+        ),
       ),
     );
   }
