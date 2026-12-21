@@ -119,6 +119,7 @@ void main() {
 
     cubit.parseText('not json at all');
     await tester.pumpAndSettle();
+    await scrollToImport(tester);
 
     expect(find.text('أخطاء (1)'), findsOneWidget);
     expect(find.text('احفظ الامتحان'), findsNothing);
@@ -153,6 +154,7 @@ void main() {
 
     cubit.parseText(jsonEncode(examJson()));
     await tester.pumpAndSettle();
+    await scrollToImport(tester);
 
     expect(find.text('افتح المواد'), findsOneWidget);
   });

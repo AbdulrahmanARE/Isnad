@@ -170,7 +170,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get promptStep2 =>
-      'افتح أي أداة AI، ارفع الملفات مع بعض، وبعدين الصق البرومبت اللي تحت وابعته.';
+      'افتح أداة AI زي Gemini أو ChatGPT أو Instinct، ارفع الملفات مع بعض، وبعدين الصق البرومبت اللي تحت وابعته.';
 
   @override
   String get promptStep3 =>

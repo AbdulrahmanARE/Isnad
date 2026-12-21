@@ -149,6 +149,17 @@ class _ImportExamViewState extends State<_ImportExamView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
+                                l10n.promptIntro,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 10),
+                              _NumberedStep(number: 1, text: l10n.promptStep1),
+                              const SizedBox(height: 8),
+                              _NumberedStep(number: 2, text: l10n.promptStep2),
+                              const SizedBox(height: 8),
+                              _NumberedStep(number: 3, text: l10n.promptStep3),
+                              const SizedBox(height: 16),
+                              Text(
                                 l10n.importPromptHint,
                                 style: Theme.of(context).textTheme.bodyMedium,
                               ),
@@ -488,6 +499,44 @@ class _SubjectPicker extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// One numbered line of the steps that come before the prompt, so the whole
+/// flow reads on the import screen without opening the prompt.
+class _NumberedStep extends StatelessWidget {
+  const _NumberedStep({required this.number, required this.text});
+
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primaryContainer,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            '$number',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onPrimaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
       ],
     );
   }

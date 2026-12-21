@@ -70,22 +70,6 @@ class _PromptScreenState extends State<PromptScreen> {
                   : ListView(
                   padding: const EdgeInsets.all(16),
                   children: <Widget>[
-                    Text(
-                      l10n.promptIntro,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 12),
-                    _Step(number: 1, text: l10n.promptStep1, theme: theme),
-                    const SizedBox(height: 8),
-                    _Step(number: 2, text: l10n.promptStep2, theme: theme),
-                    const SizedBox(height: 8),
-                    _Step(number: 3, text: l10n.promptStep3, theme: theme),
-                    const SizedBox(height: 20),
-                    Text(
-                      l10n.promptTitle,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 8),
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
@@ -112,47 +96,6 @@ class _PromptScreenState extends State<PromptScreen> {
               icon: const Icon(Icons.copy_all_outlined),
               label: Text(l10n.promptCopy),
             ),
-    );
-  }
-}
-
-class _Step extends StatelessWidget {
-  const _Step({
-    required this.number,
-    required this.text,
-    required this.theme,
-  });
-
-  final int number;
-  final String text;
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Container(
-          width: 24,
-          height: 24,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primaryContainer,
-            shape: BoxShape.circle,
-          ),
-          child: Text(
-            '$number',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onPrimaryContainer,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(text, style: theme.textTheme.bodyMedium),
-        ),
-      ],
     );
   }
 }

@@ -118,7 +118,7 @@
   "promptCopy": "Copy",
   "promptCopied": "Copied",
   "promptStep1": "Download the course files (slides, notes, the doctor's question files).",
-  "promptStep2": "Open any AI tool, upload the files together, then paste the prompt below and send it.",
+  "promptStep2": "Open an AI tool such as Gemini, ChatGPT or Instinct, upload the files together, then paste the prompt below and send it.",
   "promptStep3": "Bring back the JSON file it gives you and paste it on the add exam screen.",
   "navMyExams": "My exams",
   "navAddExam": "Add exam",
