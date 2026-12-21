@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page behind the cards, and the mark's own colour in the icon. -->
+    <color name="ic_launcher_background">#0C2A24</color>
+    <!-- The launch window, before Flutter draws its first frame. -->
+    <color name="splash_background">#F6FBF7</color>
+</resources>
