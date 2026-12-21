@@ -79,9 +79,18 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
   /// lost.
   Future<void> _queue = Future<void>.value();
 
-  /// When the exam opened. The attempt starts from here, so the time spent
-  /// reading the first question counts even before anything is answered.
+  /// When this sitting started, and how long the attempt took before it. The
+  /// two together are the attempt's time, worked out here so the number on
+  /// screen and the number saved can never disagree.
   final DateTime _openedAt = DateTime.now();
+  late final DateTime _sessionStart = _openedAt;
+  late final int _carried = widget.initialElapsedSeconds;
+
+  int get _elapsedNow => elapsedSoFar(
+        carriedSeconds: _carried,
+        sessionStart: _sessionStart,
+        now: DateTime.now(),
+      );
 
   @override
   void initState() {
@@ -91,7 +100,7 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
     if (ExamRunScreen.clockRuns) {
       _ticker = Timer.periodic(const Duration(seconds: 1), (Timer _) {
         if (mounted) {
-          setState(() => _seconds++);
+          setState(() => _seconds = _elapsedNow);
         }
       });
     }
@@ -135,6 +144,7 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
       runId: _runId!,
       answers: state.answers,
       currentIndex: state.index,
+      elapsedSeconds: _elapsedNow,
     );
   }
 
@@ -149,13 +159,13 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
       await _queue;
       if (_runId != null) {
         final ExamRunRepository repository = getIt<ExamRunRepository>();
+        elapsedSeconds = _elapsedNow;
         await repository.finishRun(
           runId: _runId!,
           scorePercent: state.percent,
           correctCount: state.correctCount,
+          elapsedSeconds: elapsedSeconds,
         );
-        final ExamRun? saved = await repository.runById(_runId!);
-        elapsedSeconds = saved?.elapsedSeconds ?? 0;
       }
     }
     if (!mounted) {

@@ -68,62 +68,85 @@ void main() {
         total: 1,
       );
 
-  test('adds up the time the attempt actually ran', () async {
+  test('keeps the time the screen worked out', () async {
     final int id = await runs.startRun(attempt());
 
-    now = now.add(const Duration(seconds: 90));
     await runs.saveProgress(
       runId: id,
       answers: <int, Set<String>>{
         0: <String>{'b'},
       },
       currentIndex: 0,
+      elapsedSeconds: 40,
     );
 
-    now = now.add(const Duration(seconds: 30));
-    await runs.finishRun(runId: id, scorePercent: 100, correctCount: 1);
+    await runs.finishRun(
+      runId: id,
+      scorePercent: 100,
+      correctCount: 1,
+      elapsedSeconds: 95,
+    );
 
     final ExamRun? saved = await runs.runById(id);
-    expect(saved!.elapsedSeconds, 120);
+    expect(saved!.elapsedSeconds, 95);
   });
 
-  test('does not count the day the app sat closed', () async {
+  test('carries the time across a session the app sat closed', () async {
     final int id = await runs.startRun(attempt());
 
-    now = now.add(const Duration(seconds: 60));
     await runs.saveProgress(
       runId: id,
       answers: <int, Set<String>>{
         0: <String>{'b'},
       },
       currentIndex: 0,
+      elapsedSeconds: 60,
     );
 
-    // The app stays closed for a day, then the attempt is picked back up.
+    // A day later the attempt is picked back up: the time it already has stays,
+    // and the closed day is not added to it.
     now = now.add(const Duration(hours: 24));
-    await runs.resumeRun(id);
+    final ExamRun? resumed = await runs.resumeRun(id);
 
-    now = now.add(const Duration(seconds: 15));
-    await runs.finishRun(runId: id, scorePercent: 100, correctCount: 1);
+    expect(resumed!.elapsedSeconds, 60);
+    expect(
+      elapsedSoFar(
+        carriedSeconds: resumed.elapsedSeconds,
+        sessionStart: now,
+        now: now.add(const Duration(seconds: 15)),
+      ),
+      75,
+    );
+  });
 
-    final ExamRun? saved = await runs.runById(id);
-    expect(saved!.elapsedSeconds, 75);
+  test('adds this sitting to what the attempt already had', () {
+    final DateTime start = DateTime.utc(2026, 12, 21, 10);
+    expect(
+      elapsedSoFar(carriedSeconds: 0, sessionStart: start, now: start),
+      0,
+    );
+    expect(
+      elapsedSoFar(
+        carriedSeconds: 60,
+        sessionStart: start,
+        now: start.add(const Duration(seconds: 35)),
+      ),
+      95,
+    );
+    // A clock that jumps backwards never takes time away.
+    expect(
+      elapsedSoFar(
+        carriedSeconds: 60,
+        sessionStart: start,
+        now: start.subtract(const Duration(seconds: 5)),
+      ),
+      60,
+    );
   });
 
   test('shows the time as minutes and seconds', () {
     expect(formatElapsed(0), '00:00');
     expect(formatElapsed(65), '01:05');
     expect(formatElapsed(3725), '1:02:05');
-  });
-
-  test('counts the time from when the exam was opened', () async {
-    final DateTime opened = now.subtract(const Duration(seconds: 40));
-    final int id = await runs.startRun(attempt(), startedAt: opened);
-
-    now = now.add(const Duration(seconds: 20));
-    await runs.finishRun(runId: id, scorePercent: 100, correctCount: 1);
-
-    final ExamRun? saved = await runs.runById(id);
-    expect(saved!.elapsedSeconds, 60);
   });
 }

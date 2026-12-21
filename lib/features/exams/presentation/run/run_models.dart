@@ -41,3 +41,15 @@ String formatElapsed(int seconds) {
       ? '$hours:${two(minutes)}:${two(rest)}'
       : '${two(minutes)}:${two(rest)}';
 }
+
+/// The attempt's time so far: what its earlier sessions took, plus this one.
+/// The screen works it out from a clock it owns, so nothing has to race over a
+/// saved value.
+int elapsedSoFar({
+  required int carriedSeconds,
+  required DateTime sessionStart,
+  required DateTime now,
+}) {
+  final int delta = now.difference(sessionStart).inSeconds;
+  return carriedSeconds + (delta > 0 ? delta : 0);
+}

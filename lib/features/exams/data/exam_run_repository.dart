@@ -38,6 +38,7 @@ class ExamRunRepository {
     required int runId,
     required Map<int, Set<String>> answers,
     required int currentIndex,
+    int? elapsedSeconds,
   }) async {
     final DateTime now = _clock().toUtc();
     await _database.db.update(
@@ -46,30 +47,11 @@ class ExamRunRepository {
         'answers': _encodeAnswers(answers),
         'current_index': currentIndex,
         'updated_at': now.toIso8601String(),
-        'elapsed_seconds': await _elapsedAfter(runId, now),
+        'elapsed_seconds': ?elapsedSeconds,
       },
       where: 'id = ?',
       whereArgs: <Object?>[runId],
     );
-  }
-
-  /// Adds the seconds since the last save to the attempt's running total, so
-  /// the time it sat closed between sessions is never counted.
-  Future<int> _elapsedAfter(int runId, DateTime now) async {
-    final List<Map<String, Object?>> rows = await _database.db.query(
-      'exam_runs',
-      columns: <String>['elapsed_seconds', 'updated_at'],
-      where: 'id = ?',
-      whereArgs: <Object?>[runId],
-      limit: 1,
-    );
-    if (rows.isEmpty) {
-      return 0;
-    }
-    final int soFar = (rows.first['elapsed_seconds'] as int?) ?? 0;
-    final DateTime last = DateTime.parse(rows.first['updated_at']! as String);
-    final int delta = now.difference(last).inSeconds;
-    return soFar + (delta > 0 ? delta : 0);
   }
 
   /// Closes the attempt with its score. A finished run is never resumed.
@@ -77,6 +59,7 @@ class ExamRunRepository {
     required int runId,
     required int scorePercent,
     required int correctCount,
+    int? elapsedSeconds,
   }) async {
     final DateTime now = _clock().toUtc();
     await _database.db.update(
@@ -84,7 +67,7 @@ class ExamRunRepository {
       <String, Object?>{
         'finished_at': now.toIso8601String(),
         'updated_at': now.toIso8601String(),
-        'elapsed_seconds': await _elapsedAfter(runId, now),
+        'elapsed_seconds': ?elapsedSeconds,
         'score_percent': scorePercent,
         'correct_count': correctCount,
       },
