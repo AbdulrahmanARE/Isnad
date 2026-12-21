@@ -66,6 +66,16 @@ class SettingsScreen extends StatelessWidget {
                 selected: language == 'en',
                 onTap: () => cubit.setLocale(const Locale('en')),
               ),
+              const SizedBox(height: 32),
+              Center(
+                child: Text(
+                  l10n.settingsCredit,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
             ],
           );
         },

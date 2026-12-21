@@ -67,4 +67,14 @@ void main() {
 
     expect(cubit.state.locale, const Locale('en'));
   });
+
+  testWidgets('signs the app at the bottom', (WidgetTester tester) async {
+    await pumpSettings(tester);
+
+    // The credit sits below the language section, so scroll it into view.
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('® AbdulrahmanARE'), findsOneWidget);
+  });
 }
