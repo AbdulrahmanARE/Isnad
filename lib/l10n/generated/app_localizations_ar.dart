@@ -452,4 +452,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get examFilterEmpty => 'مفيش امتحانات في المادة دي';
+
+  @override
+  String get historyTitle => 'سجل المحاولات';
+
+  @override
+  String get historyEmpty => 'لسه ماعملتش محاولة في الامتحان ده';
+
+  @override
+  String historyScoreLine(int correct, int total) {
+    return '$correct من $total صح';
+  }
 }

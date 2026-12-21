@@ -5,6 +5,7 @@ import '../../features/exams/data/exam_run_repository.dart';
 import '../../features/exams/domain/exam_parser.dart';
 import '../../features/exams/presentation/detail/exam_detail_cubit.dart';
 import '../../features/exams/presentation/import/import_exam_cubit.dart';
+import '../../features/exams/presentation/history/exam_history_cubit.dart';
 import '../../features/exams/presentation/list/exam_list_cubit.dart';
 import '../../features/stats/data/stats_repository.dart';
 import '../../features/stats/presentation/stats_cubit.dart';
@@ -40,6 +41,13 @@ Future<void> setupInjection() async {
       () => ExamListCubit(
         getIt<ExamRepository>(),
         getIt<ExamRunRepository>(),
+      ),
+    )
+    ..registerFactoryParam<ExamHistoryCubit, int, void>(
+      (int examId, void _) => ExamHistoryCubit(
+        getIt<ExamRepository>(),
+        getIt<ExamRunRepository>(),
+        examId,
       ),
     )
     ..registerFactoryParam<ExamDetailCubit, int, void>(
