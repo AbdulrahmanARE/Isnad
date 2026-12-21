@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/exam_repository.dart';
 import '../../domain/exam_parser.dart';
+import '../../domain/models/exam.dart';
 import '../../domain/models/exam_issue.dart';
 import 'import_exam_state.dart';
 
@@ -47,9 +48,23 @@ class ImportExamCubit extends Cubit<ImportExamState> {
       return;
     }
 
+    final ExamParseResult parsed = _parser.parse(decoded);
     emit(
-      ImportExamState.ready(_parser.parse(decoded), sourceName: sourceName),
+      ImportExamState.ready(
+        parsed,
+        sourceName: sourceName,
+        title: parsed.exam?.title ?? '',
+      ),
     );
+  }
+
+  /// The user can rename the exam before it is saved; the name inside the JSON
+  /// is only the starting point.
+  void setTitle(String title) {
+    if (state.result == null) {
+      return;
+    }
+    emit(state.copyWith(title: title));
   }
 
   Future<bool> save() async {
@@ -59,13 +74,34 @@ class ImportExamCubit extends Cubit<ImportExamState> {
       return false;
     }
 
-    emit(ImportExamState.saving(result, sourceName: current.sourceName));
-    final int examId = await _repository.saveExam(result.exam!);
+    final Exam exam = result.exam!;
+    final String title =
+        current.title.trim().isEmpty ? exam.title : current.title.trim();
+    final Exam toSave = title == exam.title
+        ? exam
+        : Exam(
+            title: title,
+            description: exam.description,
+            subject: exam.subject,
+            language: exam.language,
+            sources: exam.sources,
+            questions: exam.questions,
+          );
+
+    emit(
+      ImportExamState.saving(
+        result,
+        sourceName: current.sourceName,
+        title: title,
+      ),
+    );
+    final int examId = await _repository.saveExam(toSave);
     emit(
       ImportExamState.saved(
         examId,
         result,
         sourceName: current.sourceName,
+        title: title,
       ),
     );
     return true;

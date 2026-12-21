@@ -107,6 +107,28 @@ void main() {
     expect(exams, hasLength(1));
   });
 
+  test('starts the name from the json and saves the edited one', () async {
+    cubit.parseText(jsonEncode(validExamJson()), sourceName: 'chapter1.json');
+
+    // The field starts with the name the model put in the file.
+    expect(cubit.state.title, 'Chapter 1 practice');
+
+    cubit.setTitle('CS316 - الفصل الأول');
+    await cubit.save();
+
+    final List<dynamic> exams = await repository.listExams();
+    expect(exams.single.title, 'CS316 - الفصل الأول');
+  });
+
+  test('an empty name falls back to the name in the json', () async {
+    cubit.parseText(jsonEncode(validExamJson()));
+    cubit.setTitle('   ');
+    await cubit.save();
+
+    final List<dynamic> exams = await repository.listExams();
+    expect(exams.single.title, 'Chapter 1 practice');
+  });
+
   test('saving a broken file does nothing', () async {
     cubit.parseText('nonsense');
 

@@ -378,4 +378,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String runResumeProgress(int answered, int total) {
     return 'جاوبت $answered من $total';
   }
+
+  @override
+  String get importNameLabel => 'اسم الامتحان';
+
+  @override
+  String get importNameHint => 'سمّيه باسم تعرفه بيه';
 }

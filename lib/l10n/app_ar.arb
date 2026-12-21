@@ -234,5 +234,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "importNameLabel": "اسم الامتحان",
+  "importNameHint": "سمّيه باسم تعرفه بيه"
 }

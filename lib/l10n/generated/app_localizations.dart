@@ -763,6 +763,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{answered} of {total} answered'**
   String runResumeProgress(int answered, int total);
+
+  /// No description provided for @importNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam name'**
+  String get importNameLabel;
+
+  /// No description provided for @importNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name it so you recognise it'**
+  String get importNameHint;
 }
 
 class _AppLocalizationsDelegate
