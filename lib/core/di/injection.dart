@@ -7,6 +7,8 @@ import '../../features/exams/presentation/detail/exam_detail_cubit.dart';
 import '../../features/exams/presentation/import/import_exam_cubit.dart';
 import '../../features/exams/presentation/history/exam_history_cubit.dart';
 import '../../features/exams/presentation/list/exam_list_cubit.dart';
+import '../../features/subjects/data/subject_repository.dart';
+import '../../features/subjects/presentation/subjects_cubit.dart';
 import '../../features/stats/data/stats_repository.dart';
 import '../../features/stats/presentation/stats_cubit.dart';
 import '../database/app_database.dart';
@@ -28,7 +30,17 @@ Future<void> setupInjection() async {
     )
     ..registerLazySingleton<ExamParser>(() => const ExamParser())
     ..registerFactory<ImportExamCubit>(
-      () => ImportExamCubit(getIt<ExamParser>(), getIt<ExamRepository>()),
+      () => ImportExamCubit(
+        getIt<ExamParser>(),
+        getIt<ExamRepository>(),
+        getIt<SubjectRepository>(),
+      ),
+    )
+    ..registerLazySingleton<SubjectRepository>(
+      () => SubjectRepository(getIt<AppDatabase>()),
+    )
+    ..registerFactory<SubjectsCubit>(
+      () => SubjectsCubit(getIt<SubjectRepository>()),
     )
     ..registerLazySingleton<StatsRepository>(
       () => StatsRepository(

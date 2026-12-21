@@ -293,5 +293,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "subjectsTitle": "Subjects",
+  "subjectsIntro": "Your subjects. Every exam you add picks from this list, so one subject keeps one name.",
+  "subjectsEmpty": "No subjects yet. Add the first one below.",
+  "subjectsAdd": "Add a subject",
+  "subjectsNameTitle": "Subject name",
+  "subjectsNameLabel": "Subject name",
+  "subjectsDeleteBody": "{name} is removed from your subject list.",
+  "@subjectsDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectsDeleteBlockedTitle": "It cannot be deleted",
+  "subjectsDeleteBlockedBody": "{name} still has {count} exams. Delete those exams or move them to another subject first.",
+  "@subjectsDeleteBlockedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSubjects": "Subjects",
+  "importSubjectLabel": "Subject",
+  "importSubjectNew": "New subject",
+  "importSubjectPick": "Pick from your subjects",
+  "importSubjectHint": "Type the subject name",
+  "settingsSubjectsHint": "The list you pick from when adding an exam"
 }
