@@ -116,6 +116,34 @@ void main() {
     expect(find.text('كمل الامتحان'), findsOneWidget);
   });
 
+  testWidgets('filters the list by subject', (WidgetTester tester) async {
+    await repository.saveExam(buildExam(title: 'Math chapter 1'));
+    await repository.saveExam(
+      Exam(
+        title: 'Physics chapter 1',
+        subject: const ExamSubject(name: 'Physics'),
+        language: ExamLanguage.mixed,
+        sources: const <ExamSource>[],
+        questions: buildExam().questions,
+      ),
+    );
+    await pumpList(tester);
+
+    expect(find.text('Math chapter 1'), findsOneWidget);
+    expect(find.text('Physics chapter 1'), findsOneWidget);
+
+    await tester.tap(find.text('Physics'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Math chapter 1'), findsNothing);
+    expect(find.text('Physics chapter 1'), findsOneWidget);
+
+    await tester.tap(find.text('الكل'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Math chapter 1'), findsOneWidget);
+  });
+
   testWidgets('renames an exam from its menu', (WidgetTester tester) async {
     await repository.saveExam(buildExam());
     await pumpList(tester);
