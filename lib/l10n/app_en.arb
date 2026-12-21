@@ -278,5 +278,7 @@
     }
   },
   "statsEmptyTitle": "No exams solved yet",
-  "statsEmptyBody": "Finish an exam and your score, average and progress per subject show up here."
+  "statsEmptyBody": "Finish an exam and your score, average and progress per subject show up here.",
+  "examFilterAll": "All",
+  "examFilterEmpty": "No exams in this subject yet"
 }

@@ -446,4 +446,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get statsEmptyBody =>
       'أول ما تخلص امتحان هتلاقي هنا نسبتك ومتوسطك وتقدمك في كل مادة.';
+
+  @override
+  String get examFilterAll => 'الكل';
+
+  @override
+  String get examFilterEmpty => 'مفيش امتحانات في المادة دي';
 }

@@ -889,6 +889,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish an exam and your score, average and progress per subject show up here.'**
   String get statsEmptyBody;
+
+  /// No description provided for @examFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get examFilterAll;
+
+  /// No description provided for @examFilterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams in this subject yet'**
+  String get examFilterEmpty;
 }
 
 class _AppLocalizationsDelegate

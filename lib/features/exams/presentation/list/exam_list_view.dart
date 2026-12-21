@@ -29,6 +29,14 @@ class ExamListView extends StatelessWidget {
             ),
           ExamListStatus.ready when state.exams.isEmpty =>
             _EmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody),
+          ExamListStatus.ready when state.visibleExams.isEmpty => ListView(
+              padding: const EdgeInsets.all(16),
+              children: <Widget>[
+                _SubjectFilter(state: state),
+                const SizedBox(height: 32),
+                Center(child: Text(l10n.examFilterEmpty)),
+              ],
+            ),
           ExamListStatus.ready => RefreshIndicator(
               onRefresh: () => context.read<ExamListCubit>().load(),
               child: _ExamListBody(state: state),
@@ -48,10 +56,11 @@ class _ExamListBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final ExamRun? openRun = state.openRun;
     final int headerCount = openRun == null ? 0 : 1;
+    final List<ExamSummary> exams = state.visibleExams;
 
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: state.exams.length + headerCount,
+      itemCount: exams.length + headerCount,
       separatorBuilder: (BuildContext context, int index) =>
           const SizedBox(height: 12),
       itemBuilder: (BuildContext context, int index) {
@@ -61,7 +70,21 @@ class _ExamListBody extends StatelessWidget {
             examTitle: _titleOf(state, openRun.examId),
           );
         }
-        return _ExamTile(exam: state.exams[index - headerCount]);
+        final ExamSummary exam = exams[index - headerCount];
+        final bool firstOfList = index == headerCount;
+
+        // The subject filter rides on top of the first card.
+        if (firstOfList && state.subjects.length > 1) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _SubjectFilter(state: state),
+              const SizedBox(height: 12),
+              _ExamTile(exam: exam),
+            ],
+          );
+        }
+        return _ExamTile(exam: exam);
       },
     );
   }
@@ -73,6 +96,45 @@ class _ExamListBody extends StatelessWidget {
       }
     }
     return '';
+  }
+}
+
+class _SubjectFilter extends StatelessWidget {
+  const _SubjectFilter({required this.state});
+
+  final ExamListState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: Text(l10n.examFilterAll),
+              selected: state.subject == null,
+              onSelected: (_) => context.read<ExamListCubit>().filterBySubject(
+                    null,
+                  ),
+            ),
+          ),
+          for (final String subject in state.subjects)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(subject),
+                selected: state.subject == subject,
+                onSelected: (_) =>
+                    context.read<ExamListCubit>().filterBySubject(subject),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

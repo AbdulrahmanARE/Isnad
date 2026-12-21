@@ -451,4 +451,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsEmptyBody =>
       'Finish an exam and your score, average and progress per subject show up here.';
+
+  @override
+  String get examFilterAll => 'All';
+
+  @override
+  String get examFilterEmpty => 'No exams in this subject yet';
 }
