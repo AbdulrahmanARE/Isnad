@@ -51,6 +51,8 @@ Exam buildExam() {
 
 void main() {
   setUpAll(() {
+    // The running clock never settles, so the widget tests drive it off.
+    ExamRunScreen.clockRuns = false;
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfiNoIsolate;
   });

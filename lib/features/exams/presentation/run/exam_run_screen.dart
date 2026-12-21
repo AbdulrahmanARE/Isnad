@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +20,20 @@ import 'run_models.dart';
 /// question has one, and a grid to jump around. Every answer is saved, so the
 /// run can be picked up later from the home screen.
 class ExamRunScreen extends StatefulWidget {
-  const ExamRunScreen({super.key, this.examId, this.runId});
+  const ExamRunScreen({
+    super.key,
+    this.examId,
+    this.runId,
+    this.initialElapsedSeconds = 0,
+  });
+
+  /// The time this attempt already ran, so a resumed run shows the whole time
+  /// rather than starting from zero.
+  final int initialElapsedSeconds;
+
+  /// Tests switch the running clock off: a timer that fires every second never
+  /// lets pumpAndSettle settle.
+  static bool clockRuns = true;
 
   /// The exam this run belongs to; null only in tests that do not save.
   final int? examId;
@@ -54,10 +69,29 @@ class ExamRunScreen extends StatefulWidget {
 class _ExamRunScreenState extends State<ExamRunScreen> {
   int? _runId;
 
+  /// A running clock for the user to see. It changes nothing: the exam has no
+  /// time limit, and the saved time is what the attempt actually took.
+  Timer? _ticker;
+  late int _seconds;
+
   @override
   void initState() {
     super.initState();
     _runId = widget.runId;
+    _seconds = widget.initialElapsedSeconds;
+    if (ExamRunScreen.clockRuns) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (Timer _) {
+        if (mounted) {
+          setState(() => _seconds++);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
   }
 
   Future<void> _save(ExamRunState state) async {
@@ -86,23 +120,30 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
   }
 
   Future<void> _finish(ExamRunState state) async {
+    var elapsedSeconds = 0;
     if (widget.examId != null) {
       if (_runId == null) {
         await _save(state);
       }
       if (_runId != null) {
-        await getIt<ExamRunRepository>().finishRun(
+        final ExamRunRepository repository = getIt<ExamRunRepository>();
+        await repository.finishRun(
           runId: _runId!,
           scorePercent: state.percent,
           correctCount: state.correctCount,
         );
+        final ExamRun? saved = await repository.runById(_runId!);
+        elapsedSeconds = saved?.elapsedSeconds ?? 0;
       }
     }
     if (!mounted) {
       return;
     }
     await Navigator.of(context).push(
-      ExamResultScreen.route(cubit: context.read<ExamRunCubit>()),
+      ExamResultScreen.route(
+        cubit: context.read<ExamRunCubit>(),
+        elapsedSeconds: elapsedSeconds,
+      ),
     );
   }
 
@@ -129,6 +170,19 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
               actions: <Widget>[
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.timer_outlined, size: 18),
+                        const SizedBox(width: 4),
+                        Text(formatElapsed(_seconds)),
+                      ],
+                    ),
+                  ),
+                ),
                 IconButton(
                   tooltip: l10n.runGrid,
                   onPressed: () => _openGrid(context, state),
@@ -203,9 +257,13 @@ class _ResumeLoaderState extends State<_ResumeLoader> {
     if (exam == null) {
       return null;
     }
-    final ExamRun? run = await getIt<ExamRunRepository>().openRun(
-      widget.examId,
-    );
+    final ExamRunRepository repository = getIt<ExamRunRepository>();
+    final ExamRun? open = await repository.openRun(widget.examId);
+    if (open == null) {
+      return null;
+    }
+    // Restart the clock here, so the time the app sat closed is not counted.
+    final ExamRun? run = await repository.resumeRun(open.id!);
     if (run == null) {
       return null;
     }
@@ -242,6 +300,7 @@ class _ResumeLoaderState extends State<_ResumeLoader> {
           child: ExamRunScreen(
             examId: widget.examId,
             runId: data.run.id,
+            initialElapsedSeconds: data.run.elapsedSeconds,
           ),
         );
       },

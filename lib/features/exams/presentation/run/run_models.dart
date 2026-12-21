@@ -28,3 +28,16 @@ class RunQuestion {
   final Question question;
   final List<QuestionOption> options;
 }
+
+/// How long an attempt took, as minutes and seconds, with hours only when the
+/// attempt really ran that long.
+String formatElapsed(int seconds) {
+  final int safe = seconds < 0 ? 0 : seconds;
+  final int hours = safe ~/ 3600;
+  final int minutes = (safe % 3600) ~/ 60;
+  final int rest = safe % 60;
+  String two(int value) => value.toString().padLeft(2, '0');
+  return hours > 0
+      ? '$hours:${two(minutes)}:${two(rest)}'
+      : '${two(minutes)}:${two(rest)}';
+}

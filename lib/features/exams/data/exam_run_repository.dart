@@ -7,13 +7,17 @@ import '../presentation/run/run_models.dart';
 /// Reads and writes attempts, so a run survives closing the app and every
 /// finished attempt keeps its own score.
 class ExamRunRepository {
-  ExamRunRepository(this._database);
+  ExamRunRepository(this._database, {DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
 
   final AppDatabase _database;
 
+  /// The clock the elapsed time is measured with; tests pass their own.
+  final DateTime Function() _clock;
+
   /// Creates the row for a fresh attempt and returns its id.
   Future<int> startRun(ExamRun run) async {
-    final DateTime now = DateTime.now().toUtc();
+    final DateTime now = _clock().toUtc();
     return _database.db.insert('exam_runs', <String, Object?>{
       'exam_id': run.examId,
       'filter': run.config.filter.name,
@@ -35,16 +39,37 @@ class ExamRunRepository {
     required Map<int, Set<String>> answers,
     required int currentIndex,
   }) async {
+    final DateTime now = _clock().toUtc();
     await _database.db.update(
       'exam_runs',
       <String, Object?>{
         'answers': _encodeAnswers(answers),
         'current_index': currentIndex,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
+        'updated_at': now.toIso8601String(),
+        'elapsed_seconds': await _elapsedAfter(runId, now),
       },
       where: 'id = ?',
       whereArgs: <Object?>[runId],
     );
+  }
+
+  /// Adds the seconds since the last save to the attempt's running total, so
+  /// the time it sat closed between sessions is never counted.
+  Future<int> _elapsedAfter(int runId, DateTime now) async {
+    final List<Map<String, Object?>> rows = await _database.db.query(
+      'exam_runs',
+      columns: <String>['elapsed_seconds', 'updated_at'],
+      where: 'id = ?',
+      whereArgs: <Object?>[runId],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return 0;
+    }
+    final int soFar = (rows.first['elapsed_seconds'] as int?) ?? 0;
+    final DateTime last = DateTime.parse(rows.first['updated_at']! as String);
+    final int delta = now.difference(last).inSeconds;
+    return soFar + (delta > 0 ? delta : 0);
   }
 
   /// Closes the attempt with its score. A finished run is never resumed.
@@ -53,18 +78,33 @@ class ExamRunRepository {
     required int scorePercent,
     required int correctCount,
   }) async {
-    final DateTime now = DateTime.now().toUtc();
+    final DateTime now = _clock().toUtc();
     await _database.db.update(
       'exam_runs',
       <String, Object?>{
         'finished_at': now.toIso8601String(),
         'updated_at': now.toIso8601String(),
+        'elapsed_seconds': await _elapsedAfter(runId, now),
         'score_percent': scorePercent,
         'correct_count': correctCount,
       },
       where: 'id = ?',
       whereArgs: <Object?>[runId],
     );
+  }
+
+  /// Picks an open attempt back up. The clock restarts now, so the hours the
+  /// app was closed never land in the attempt's time.
+  Future<ExamRun?> resumeRun(int runId) async {
+    await _database.db.update(
+      'exam_runs',
+      <String, Object?>{
+        'updated_at': _clock().toUtc().toIso8601String(),
+      },
+      where: 'id = ?',
+      whereArgs: <Object?>[runId],
+    );
+    return runById(runId);
   }
 
   /// The attempt the user has not finished yet, newest first.
@@ -167,6 +207,7 @@ class ExamRunRepository {
       finishedAt: finishedAt,
       scorePercent: row['score_percent'] as int?,
       correctCount: row['correct_count'] as int?,
+      elapsedSeconds: (row['elapsed_seconds'] as int?) ?? 0,
     );
   }
 }

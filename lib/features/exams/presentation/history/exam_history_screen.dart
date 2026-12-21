@@ -7,6 +7,7 @@ import '../../domain/models/exam.dart';
 import '../../domain/models/exam_run.dart';
 import '../run/exam_result_screen.dart';
 import '../run/exam_run_cubit.dart';
+import '../run/run_models.dart';
 import 'exam_history_cubit.dart';
 import 'exam_history_state.dart';
 
@@ -118,7 +119,10 @@ class _RunTile extends StatelessWidget {
         subtitle: finishedAt == null
             ? null
             : Text(
-                _formatDate(finishedAt),
+                run.elapsedSeconds > 0
+                    ? '${_formatDate(finishedAt)} · '
+                        '${formatElapsed(run.elapsedSeconds)}'
+                    : _formatDate(finishedAt),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -136,7 +140,12 @@ class _RunTile extends StatelessWidget {
       answers: run.answers,
       index: 0,
     );
-    Navigator.of(context).push(ExamResultScreen.route(cubit: cubit));
+    Navigator.of(context).push(
+      ExamResultScreen.route(
+        cubit: cubit,
+        elapsedSeconds: run.elapsedSeconds,
+      ),
+    );
   }
 
   String _formatDate(DateTime date) {
