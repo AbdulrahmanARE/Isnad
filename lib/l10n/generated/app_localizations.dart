@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @promptStep2.
   ///
   /// In en, this message translates to:
-  /// **'Open any AI tool, upload the files together, then paste the prompt below and send it.'**
+  /// **'Open an AI tool such as Gemini, ChatGPT or Instinct, upload the files together, then paste the prompt below and send it.'**
   String get promptStep2;
 
   /// No description provided for @promptStep3.

@@ -174,7 +174,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promptStep2 =>
-      'Open any AI tool, upload the files together, then paste the prompt below and send it.';
+      'Open an AI tool such as Gemini, ChatGPT or Instinct, upload the files together, then paste the prompt below and send it.';
 
   @override
   String get promptStep3 =>
