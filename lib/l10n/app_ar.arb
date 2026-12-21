@@ -280,5 +280,18 @@
   "statsEmptyTitle": "لسه ماعملتش أي امتحان",
   "statsEmptyBody": "أول ما تخلص امتحان هتلاقي هنا نسبتك ومتوسطك وتقدمك في كل مادة.",
   "examFilterAll": "الكل",
-  "examFilterEmpty": "مفيش امتحانات في المادة دي"
+  "examFilterEmpty": "مفيش امتحانات في المادة دي",
+  "historyTitle": "سجل المحاولات",
+  "historyEmpty": "لسه ماعملتش محاولة في الامتحان ده",
+  "historyScoreLine": "{correct} من {total} صح",
+  "@historyScoreLine": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

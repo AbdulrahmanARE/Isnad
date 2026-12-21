@@ -457,4 +457,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get examFilterEmpty => 'No exams in this subject yet';
+
+  @override
+  String get historyTitle => 'Attempt history';
+
+  @override
+  String get historyEmpty => 'No attempts for this exam yet';
+
+  @override
+  String historyScoreLine(int correct, int total) {
+    return '$correct of $total right';
+  }
 }

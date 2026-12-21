@@ -280,5 +280,18 @@
   "statsEmptyTitle": "No exams solved yet",
   "statsEmptyBody": "Finish an exam and your score, average and progress per subject show up here.",
   "examFilterAll": "All",
-  "examFilterEmpty": "No exams in this subject yet"
+  "examFilterEmpty": "No exams in this subject yet",
+  "historyTitle": "Attempt history",
+  "historyEmpty": "No attempts for this exam yet",
+  "historyScoreLine": "{correct} of {total} right",
+  "@historyScoreLine": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

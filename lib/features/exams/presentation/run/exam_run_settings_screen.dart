@@ -7,6 +7,7 @@ import '../../domain/models/exam.dart';
 import '../../domain/models/question.dart';
 import '../detail/exam_detail_cubit.dart';
 import '../detail/exam_detail_screen.dart';
+import '../history/exam_history_screen.dart';
 import '../detail/exam_detail_state.dart';
 import 'exam_run_screen.dart';
 import 'run_models.dart';
@@ -194,6 +195,12 @@ class _SettingsBodyState extends State<_SettingsBody> {
             ExamDetailScreen.route(examId: widget.examId),
           ),
           child: Text(l10n.runReadAll),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).push(
+            ExamHistoryScreen.route(examId: widget.examId),
+          ),
+          child: Text(l10n.historyTitle),
         ),
       ],
     );
