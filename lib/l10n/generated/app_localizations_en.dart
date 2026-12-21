@@ -389,4 +389,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importNameHint => 'Name it so you recognise it';
+
+  @override
+  String get examMenuTooltip => 'Exam options';
+
+  @override
+  String get examMenuRename => 'Rename';
+
+  @override
+  String get examMenuDelete => 'Delete exam';
+
+  @override
+  String get examRenameTitle => 'New name';
+
+  @override
+  String get examRenameSave => 'Save';
+
+  @override
+  String get examDeleteTitle => 'Delete this exam?';
+
+  @override
+  String examDeleteBody(String title) {
+    return '$title goes away with all of its attempts, and it cannot be undone.';
+  }
+
+  @override
+  String get examDeleteConfirm => 'Delete';
+
+  @override
+  String get commonCancel => 'Cancel';
 }

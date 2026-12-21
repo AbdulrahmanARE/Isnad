@@ -775,6 +775,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name it so you recognise it'**
   String get importNameHint;
+
+  /// No description provided for @examMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam options'**
+  String get examMenuTooltip;
+
+  /// No description provided for @examMenuRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get examMenuRename;
+
+  /// No description provided for @examMenuDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete exam'**
+  String get examMenuDelete;
+
+  /// No description provided for @examRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New name'**
+  String get examRenameTitle;
+
+  /// No description provided for @examRenameSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get examRenameSave;
+
+  /// No description provided for @examDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this exam?'**
+  String get examDeleteTitle;
+
+  /// No description provided for @examDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} goes away with all of its attempts, and it cannot be undone.'**
+  String examDeleteBody(String title);
+
+  /// No description provided for @examDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get examDeleteConfirm;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
 }
 
 class _AppLocalizationsDelegate

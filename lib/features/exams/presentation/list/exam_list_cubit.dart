@@ -15,6 +15,16 @@ class ExamListCubit extends Cubit<ExamListState> {
   final ExamRepository _repository;
   final ExamRunRepository _runs;
 
+  Future<void> rename(int examId, String title) async {
+    await _repository.renameExam(examId, title);
+    await load();
+  }
+
+  Future<void> delete(int examId) async {
+    await _repository.deleteExam(examId);
+    await load();
+  }
+
   Future<void> load() async {
     emit(const ExamListState.loading());
     try {

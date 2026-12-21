@@ -236,5 +236,21 @@
     }
   },
   "importNameLabel": "اسم الامتحان",
-  "importNameHint": "سمّيه باسم تعرفه بيه"
+  "importNameHint": "سمّيه باسم تعرفه بيه",
+  "examMenuTooltip": "خيارات الامتحان",
+  "examMenuRename": "إعادة تسمية",
+  "examMenuDelete": "حذف الامتحان",
+  "examRenameTitle": "الاسم الجديد",
+  "examRenameSave": "احفظ",
+  "examDeleteTitle": "تحذف الامتحان؟",
+  "examDeleteBody": "{title} هيتشال هو وكل محاولاته، ومش هينفع ترجعه.",
+  "@examDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "examDeleteConfirm": "احذف",
+  "commonCancel": "إلغاء"
 }
