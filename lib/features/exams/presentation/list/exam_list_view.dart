@@ -29,14 +29,6 @@ class ExamListView extends StatelessWidget {
             ),
           ExamListStatus.ready when state.exams.isEmpty =>
             _EmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody),
-          ExamListStatus.ready when state.visibleExams.isEmpty => ListView(
-              padding: const EdgeInsets.all(16),
-              children: <Widget>[
-                _SubjectFilter(state: state),
-                const SizedBox(height: 32),
-                Center(child: Text(l10n.examFilterEmpty)),
-              ],
-            ),
           ExamListStatus.ready => RefreshIndicator(
               onRefresh: () => context.read<ExamListCubit>().load(),
               child: _ExamListBody(state: state),
@@ -55,37 +47,36 @@ class _ExamListBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ExamRun? openRun = state.openRun;
-    final int headerCount = openRun == null ? 0 : 1;
-    final List<ExamSummary> exams = state.visibleExams;
+    final List<Widget> children = <Widget>[];
 
-    return ListView.separated(
+    if (openRun != null) {
+      children.add(
+        _ContinueBanner(
+          run: openRun,
+          examTitle: _titleOf(state, openRun.examId),
+        ),
+      );
+      children.add(const SizedBox(height: 12));
+    }
+
+    // One section per subject, its exams underneath.
+    for (final ExamGroup group in state.groups) {
+      children.add(_SubjectHeader(subject: group.subject));
+      for (final ExamSummary exam in group.exams) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _ExamTile(exam: exam),
+          ),
+        );
+      }
+    }
+
+    return ListView(
+      // Keeps pull to refresh working even when the list is short.
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
-      itemCount: exams.length + headerCount,
-      separatorBuilder: (BuildContext context, int index) =>
-          const SizedBox(height: 12),
-      itemBuilder: (BuildContext context, int index) {
-        if (headerCount == 1 && index == 0) {
-          return _ContinueBanner(
-            run: openRun!,
-            examTitle: _titleOf(state, openRun.examId),
-          );
-        }
-        final ExamSummary exam = exams[index - headerCount];
-        final bool firstOfList = index == headerCount;
-
-        // The subject filter rides on top of the first card.
-        if (firstOfList && state.subjects.length > 1) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _SubjectFilter(state: state),
-              const SizedBox(height: 12),
-              _ExamTile(exam: exam),
-            ],
-          );
-        }
-        return _ExamTile(exam: exam);
-      },
+      children: children,
     );
   }
 
@@ -99,39 +90,35 @@ class _ExamListBody extends StatelessWidget {
   }
 }
 
-class _SubjectFilter extends StatelessWidget {
-  const _SubjectFilter({required this.state});
+/// The subject that heads its exams. The cards below it stop repeating it.
+class _SubjectHeader extends StatelessWidget {
+  const _SubjectHeader({required this.subject});
 
-  final ExamListState state;
+  final String subject;
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 8),
       child: Row(
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: ChoiceChip(
-              label: Text(l10n.examFilterAll),
-              selected: state.subject == null,
-              onSelected: (_) => context.read<ExamListCubit>().filterBySubject(
-                    null,
-                  ),
-            ),
+          Icon(
+            Icons.menu_book_outlined,
+            size: 18,
+            color: theme.colorScheme.primary,
           ),
-          for (final String subject in state.subjects)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                label: Text(subject),
-                selected: state.subject == subject,
-                onSelected: (_) =>
-                    context.read<ExamListCubit>().filterBySubject(subject),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              subject,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.primary,
               ),
             ),
+          ),
         ],
       ),
     );
@@ -238,8 +225,7 @@ class _ExamTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                '${exam.subjectName} · '
-                '${l10n.importQuestionCount(exam.questionCount)}',
+                l10n.importQuestionCount(exam.questionCount),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
