@@ -16,6 +16,7 @@ class ExamRun extends Equatable {
     this.finishedAt,
     this.scorePercent,
     this.correctCount,
+    this.elapsedSeconds = 0,
   });
 
   final int? id;
@@ -33,6 +34,12 @@ class ExamRun extends Equatable {
   final int? scorePercent;
   final int? correctCount;
 
+  /// How long the attempt actually ran, in seconds. Time the app was closed
+  /// between sessions is not counted.
+  final int elapsedSeconds;
+
+  Duration get elapsed => Duration(seconds: elapsedSeconds);
+
   bool get isFinished => finishedAt != null;
 
   ExamRun copyWith({
@@ -42,6 +49,7 @@ class ExamRun extends Equatable {
     DateTime? finishedAt,
     int? scorePercent,
     int? correctCount,
+    int? elapsedSeconds,
   }) {
     return ExamRun(
       id: id ?? this.id,
@@ -54,6 +62,7 @@ class ExamRun extends Equatable {
       finishedAt: finishedAt ?? this.finishedAt,
       scorePercent: scorePercent ?? this.scorePercent,
       correctCount: correctCount ?? this.correctCount,
+      elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
     );
   }
 
@@ -72,5 +81,6 @@ class ExamRun extends Equatable {
         finishedAt,
         scorePercent,
         correctCount,
+        elapsedSeconds,
       ];
 }

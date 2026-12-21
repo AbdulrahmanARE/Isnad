@@ -6,12 +6,13 @@ import 'package:sqflite/sqflite.dart';
 /// Version 1 holds imported exams, their questions, options and sources.
 /// Version 2 adds exam runs: saved attempts with their answers and score.
 /// Version 3 adds the subjects list the user keeps, so a subject has one name.
+/// Version 4 records how long an attempt actually ran.
 class AppDatabase {
   AppDatabase._(this.db);
 
   final Database db;
 
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
   static const String fileName = 'isnad.db';
 
   static Future<AppDatabase> open({String? path}) async {
@@ -28,6 +29,9 @@ class AppDatabase {
         }
         if (oldVersion < 3) {
           await _createSubjects(db);
+        }
+        if (oldVersion < 4) {
+          await _addElapsedSeconds(db);
         }
       },
     );
@@ -145,6 +149,7 @@ class AppDatabase {
         total INTEGER NOT NULL,
         started_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
+        elapsed_seconds INTEGER NOT NULL DEFAULT 0,
         finished_at TEXT,
         score_percent INTEGER,
         correct_count INTEGER,
@@ -153,6 +158,15 @@ class AppDatabase {
     ''');
     await db.execute(
       'CREATE INDEX idx_exam_runs_exam ON exam_runs (exam_id, finished_at)',
+    );
+  }
+
+  /// Version 4: the seconds the attempt ran, so a run picked up tomorrow does
+  /// not count the night it sat closed.
+  static Future<void> _addElapsedSeconds(Database db) async {
+    await db.execute(
+      'ALTER TABLE exam_runs ADD COLUMN elapsed_seconds INTEGER NOT NULL '
+      'DEFAULT 0',
     );
   }
 

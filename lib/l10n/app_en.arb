@@ -334,5 +334,13 @@
       }
     }
   },
-  "settingsCredit": "® AbdulrahmanARE"
+  "settingsCredit": "® AbdulrahmanARE",
+  "resultDuration": "Time: {duration}",
+  "@resultDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  }
 }

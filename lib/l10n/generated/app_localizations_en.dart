@@ -525,4 +525,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importSubjectRequired => 'Pick a subject before saving.';
+
+  @override
+  String get settingsCredit => '® AbdulrahmanARE';
+
+  @override
+  String resultDuration(String duration) {
+    return 'Time: $duration';
+  }
 }

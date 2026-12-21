@@ -5,17 +5,25 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/models/question.dart';
 import 'exam_run_cubit.dart';
 import 'exam_run_state.dart';
+import 'run_models.dart';
 
 /// The end of a run: the score, the split by question type, and the two things
 /// worth doing next (review the misses, or go again).
 class ExamResultScreen extends StatelessWidget {
-  const ExamResultScreen({super.key});
+  const ExamResultScreen({super.key, this.elapsedSeconds = 0});
 
-  static Route<void> route({required ExamRunCubit cubit}) {
+  /// How long the attempt ran. Zero hides the line, for an old attempt saved
+  /// before the time was recorded.
+  final int elapsedSeconds;
+
+  static Route<void> route({
+    required ExamRunCubit cubit,
+    int elapsedSeconds = 0,
+  }) {
     return MaterialPageRoute<void>(
       builder: (BuildContext context) => BlocProvider<ExamRunCubit>.value(
         value: cubit,
-        child: const ExamResultScreen(),
+        child: ExamResultScreen(elapsedSeconds: elapsedSeconds),
       ),
     );
   }
@@ -83,6 +91,17 @@ class ExamResultScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              if (elapsedSeconds > 0) ...<Widget>[
+                const SizedBox(height: 16),
+                Center(
+                  child: Text(
+                    l10n.resultDuration(formatElapsed(elapsedSeconds)),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
               Text(l10n.resultByType, style: theme.textTheme.titleSmall),
               const SizedBox(height: 12),
