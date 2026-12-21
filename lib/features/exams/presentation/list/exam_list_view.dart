@@ -29,7 +29,10 @@ class ExamListView extends StatelessWidget {
             ),
           ExamListStatus.ready when state.exams.isEmpty =>
             _EmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody),
-          ExamListStatus.ready => _ExamListBody(state: state),
+          ExamListStatus.ready => RefreshIndicator(
+              onRefresh: () => context.read<ExamListCubit>().load(),
+              child: _ExamListBody(state: state),
+            ),
         };
       },
     );

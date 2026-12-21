@@ -413,4 +413,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonCancel => 'إلغاء';
+
+  @override
+  String get navStats => 'الإحصائيات';
+
+  @override
+  String get statsAverage => 'متوسط نتايجك';
+
+  @override
+  String get statsAttempts => 'محاولة';
+
+  @override
+  String get statsAnswered => 'سؤال محلول';
+
+  @override
+  String get statsBest => 'أحسن نتيجة';
+
+  @override
+  String get statsBySubject => 'بالمواد';
+
+  @override
+  String get statsNoSubject => 'من غير مادة';
+
+  @override
+  String statsSubjectLine(int attempts, int best, int correct, int answered) {
+    return '$attempts محاولة · أحسن $best% · $correct من $answered صح';
+  }
+
+  @override
+  String get statsEmptyTitle => 'لسه ماعملتش أي امتحان';
+
+  @override
+  String get statsEmptyBody =>
+      'أول ما تخلص امتحان هتلاقي هنا نسبتك ومتوسطك وتقدمك في كل مادة.';
 }

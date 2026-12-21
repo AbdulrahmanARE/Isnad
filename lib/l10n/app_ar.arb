@@ -252,5 +252,31 @@
     }
   },
   "examDeleteConfirm": "احذف",
-  "commonCancel": "إلغاء"
+  "commonCancel": "إلغاء",
+  "navStats": "الإحصائيات",
+  "statsAverage": "متوسط نتايجك",
+  "statsAttempts": "محاولة",
+  "statsAnswered": "سؤال محلول",
+  "statsBest": "أحسن نتيجة",
+  "statsBySubject": "بالمواد",
+  "statsNoSubject": "من غير مادة",
+  "statsSubjectLine": "{attempts} محاولة · أحسن {best}% · {correct} من {answered} صح",
+  "@statsSubjectLine": {
+    "placeholders": {
+      "attempts": {
+        "type": "int"
+      },
+      "best": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      },
+      "answered": {
+        "type": "int"
+      }
+    }
+  },
+  "statsEmptyTitle": "لسه ماعملتش أي امتحان",
+  "statsEmptyBody": "أول ما تخلص امتحان هتلاقي هنا نسبتك ومتوسطك وتقدمك في كل مادة."
 }
