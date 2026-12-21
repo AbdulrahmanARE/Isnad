@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../domain/subject.dart';
 import 'subjects_cubit.dart';
@@ -24,60 +25,71 @@ class SubjectsScreen extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.subjectsTitle)),
-      body: BlocBuilder<SubjectsCubit, List<Subject>>(
-        builder: (BuildContext context, List<Subject> subjects) {
-          final SubjectsCubit cubit = context.read<SubjectsCubit>();
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            AppHeader(
+              title: l10n.subjectsTitle,
+              onBack: () => Navigator.of(context).maybePop(),
+            ),
+            Expanded(
+              child: BlocBuilder<SubjectsCubit, List<Subject>>(
+                builder: (BuildContext context, List<Subject> subjects) {
+                  final SubjectsCubit cubit = context.read<SubjectsCubit>();
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: <Widget>[
-              Text(
-                l10n.subjectsIntro,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 12),
-              for (final Subject subject in subjects)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.menu_book_outlined),
-                    title: Text(subject.name),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        IconButton(
-                          tooltip: l10n.examMenuRename,
-                          icon: const Icon(Icons.drive_file_rename_outline),
-                          onPressed: () => _rename(context, cubit, subject),
+                  return ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: <Widget>[
+                      Text(
+                        l10n.subjectsIntro,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      for (final Subject subject in subjects)
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.menu_book_outlined),
+                            title: Text(subject.name),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                IconButton(
+                                  tooltip: l10n.examMenuRename,
+                                  icon: const Icon(Icons.drive_file_rename_outline),
+                                  onPressed: () => _rename(context, cubit, subject),
+                                ),
+                                IconButton(
+                                  tooltip: l10n.examMenuDelete,
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () => _delete(context, cubit, subject),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        IconButton(
-                          tooltip: l10n.examMenuDelete,
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => _delete(context, cubit, subject),
+                      if (subjects.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 24),
+                          child: Center(
+                            child: Text(
+                              l10n.subjectsEmpty,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              if (subjects.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Center(
-                    child: Text(
-                      l10n.subjectsEmpty,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () => _add(context, cubit),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.subjectsAdd),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => _add(context, cubit),
+                        icon: const Icon(Icons.add),
+                        label: Text(l10n.subjectsAdd),
+                      ),
+                    ],
+                  );
+                },
               ),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -2,7 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../domain/models/exam.dart';
 import '../../domain/models/question.dart';
 import '../../domain/models/question_option.dart';
 import '../../domain/models/source_evidence.dart';
@@ -32,35 +34,64 @@ class ExamDetailScreen extends StatelessWidget {
       builder: (BuildContext context, ExamDetailState state) {
         final ThemeData theme = Theme.of(context);
 
+        final Exam? exam = state.exam;
+
         return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              state.exam?.title ?? l10n.examDetailTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          body: SafeArea(
+            child: Column(
+              children: <Widget>[
+                AppHeader(
+                  title: exam?.title ?? l10n.examDetailTitle,
+                  onBack: () => Navigator.of(context).maybePop(),
+                ),
+                Expanded(
+                  child: switch (state.status) {
+                    ExamDetailStatus.loading =>
+                      const Center(child: CircularProgressIndicator()),
+                    ExamDetailStatus.notFound =>
+                      Center(child: Text(l10n.examDetailNotFound)),
+                    ExamDetailStatus.failure =>
+                      Center(child: Text(l10n.examListError)),
+                    ExamDetailStatus.ready => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: Text(
+                              '${l10n.runCountValue(exam!.questions.length)}'
+                              ' · ${exam.subject.name}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Expanded(
+                            child: ListView.separated(
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                              itemCount: exam.questions.length,
+                              separatorBuilder:
+                                  (BuildContext context, int index) =>
+                                      const SizedBox(height: 12),
+                              itemBuilder: (BuildContext context, int index) {
+                                return _QuestionCard(
+                                  number: index + 1,
+                                  question: exam.questions[index],
+                                  theme: theme,
+                                  l10n: l10n,
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                  },
+                ),
+              ],
             ),
           ),
-          body: switch (state.status) {
-            ExamDetailStatus.loading =>
-              const Center(child: CircularProgressIndicator()),
-            ExamDetailStatus.notFound =>
-              Center(child: Text(l10n.examDetailNotFound)),
-            ExamDetailStatus.failure =>
-              Center(child: Text(l10n.examListError)),
-            ExamDetailStatus.ready => ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                itemCount: state.exam!.questions.length,
-                separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 16),
-                itemBuilder: (BuildContext context, int index) {
-                  return _QuestionCard(
-                    number: index + 1,
-                    question: state.exam!.questions[index],
-                    theme: theme,
-                    l10n: l10n,
-                  );
-                },
-              ),
-          },
         );
       },
     );
@@ -88,9 +119,33 @@ class _QuestionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              '$number. ${question.text}',
-              style: theme.textTheme.titleSmall,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Container(
+                  width: 26,
+                  height: 26,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    '$number',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    question.text,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             for (final QuestionOption option in question.options)
@@ -163,28 +218,39 @@ class _OptionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color accent = theme.colorScheme.primary;
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Icon(
-            isCorrect ? Icons.check_circle : Icons.circle_outlined,
-            size: 18,
-            color: isCorrect
-                ? theme.colorScheme.primary
-                : theme.colorScheme.outlineVariant,
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: isCorrect ? accent.withValues(alpha: 0.08) : null,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isCorrect ? accent : theme.colorScheme.outlineVariant,
+            width: isCorrect ? 1.4 : 1,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              option.text,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: isCorrect ? FontWeight.w600 : FontWeight.w400,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Icon(
+              isCorrect ? Icons.check_circle : Icons.circle_outlined,
+              size: 18,
+              color: isCorrect ? accent : theme.colorScheme.outlineVariant,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                option.text,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: isCorrect ? FontWeight.w600 : FontWeight.w400,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

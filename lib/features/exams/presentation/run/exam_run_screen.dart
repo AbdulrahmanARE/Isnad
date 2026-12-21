@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/exam_repository.dart';
 import '../../data/exam_run_repository.dart';
@@ -195,42 +196,24 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
           final bool answered = state.currentAnswered;
 
           return Scaffold(
-            appBar: AppBar(
-              title: Text(
-                state.exam.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              actions: <Widget>[
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const Icon(Icons.timer_outlined, size: 18),
-                        const SizedBox(width: 4),
-                        Text(formatElapsed(_seconds)),
-                      ],
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.runGrid,
-                  onPressed: () => _openGrid(context, state),
-                  icon: const Icon(Icons.grid_view_outlined),
-                ),
-                IconButton(
-                  tooltip: l10n.runFinish,
-                  onPressed: () => _finish(state),
-                  icon: const Icon(Icons.flag_outlined),
-                ),
-              ],
-            ),
             body: SafeArea(
               child: Column(
                 children: <Widget>[
-                  _ProgressHeader(state: state),
+                  AppHeader(
+                    title: state.exam.title,
+                    onBack: () => Navigator.of(context).maybePop(),
+                    trailing: IconButton(
+                      tooltip: l10n.runFinish,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _finish(state),
+                      icon: const Icon(Icons.flag_outlined, size: 20),
+                    ),
+                  ),
+                  _ProgressHeader(
+                    state: state,
+                    seconds: _seconds,
+                    onGrid: () => _openGrid(context, state),
+                  ),
                   Expanded(
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -348,9 +331,15 @@ class _ResumeData {
 }
 
 class _ProgressHeader extends StatelessWidget {
-  const _ProgressHeader({required this.state});
+  const _ProgressHeader({
+    required this.state,
+    required this.seconds,
+    required this.onGrid,
+  });
 
   final ExamRunState state;
+  final int seconds;
+  final VoidCallback onGrid;
 
   @override
   Widget build(BuildContext context) {
@@ -382,6 +371,30 @@ class _ProgressHeader extends StatelessWidget {
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: <Widget>[
+              Icon(
+                Icons.timer_outlined,
+                size: 16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                formatElapsed(seconds),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: l10n.runGrid,
+                visualDensity: VisualDensity.compact,
+                onPressed: onGrid,
+                icon: const Icon(Icons.grid_view_outlined, size: 20),
               ),
             ],
           ),
