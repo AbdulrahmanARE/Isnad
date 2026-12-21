@@ -15,18 +15,6 @@ class ExamListCubit extends Cubit<ExamListState> {
   final ExamRepository _repository;
   final ExamRunRepository _runs;
 
-  /// Narrows the list to one subject; null shows everything.
-  void filterBySubject(String? subject) {
-    emit(
-      ExamListState(
-        status: state.status,
-        exams: state.exams,
-        openRun: state.openRun,
-        subject: subject,
-      ),
-    );
-  }
-
   Future<void> rename(int examId, String title) async {
     await _repository.renameExam(examId, title);
     await load();
@@ -50,12 +38,6 @@ class ExamListCubit extends Cubit<ExamListState> {
           status: ExamListStatus.ready,
           exams: exams,
           openRun: openRun,
-          // Keep the filter only while that subject still has exams.
-          subject: exams.any(
-            (ExamSummary exam) => exam.subjectName == state.subject,
-          )
-              ? state.subject
-              : null,
         ),
       );
     } catch (_) {

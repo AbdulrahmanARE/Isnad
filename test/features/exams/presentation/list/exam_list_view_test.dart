@@ -116,8 +116,11 @@ void main() {
     expect(find.text('كمل الامتحان'), findsOneWidget);
   });
 
-  testWidgets('filters the list by subject', (WidgetTester tester) async {
-    await repository.saveExam(buildExam(title: 'Math chapter 1'));
+  testWidgets('groups the exams under their subject', (
+    WidgetTester tester,
+  ) async {
+    await repository.saveExam(buildExam(title: 'Chapter 1 practice'));
+    await repository.saveExam(buildExam(title: 'Chapter 3 practice'));
     await repository.saveExam(
       Exam(
         title: 'Physics chapter 1',
@@ -129,19 +132,12 @@ void main() {
     );
     await pumpList(tester);
 
-    expect(find.text('Math chapter 1'), findsOneWidget);
+    // The subject heads its section instead of repeating on every card.
+    expect(find.text('Modeling and Simulation'), findsOneWidget);
+    expect(find.text('Physics'), findsOneWidget);
+    expect(find.text('Chapter 1 practice'), findsOneWidget);
+    expect(find.text('Chapter 3 practice'), findsOneWidget);
     expect(find.text('Physics chapter 1'), findsOneWidget);
-
-    await tester.tap(find.text('Physics'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Math chapter 1'), findsNothing);
-    expect(find.text('Physics chapter 1'), findsOneWidget);
-
-    await tester.tap(find.text('الكل'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Math chapter 1'), findsOneWidget);
   });
 
   testWidgets('renames an exam from its menu', (WidgetTester tester) async {

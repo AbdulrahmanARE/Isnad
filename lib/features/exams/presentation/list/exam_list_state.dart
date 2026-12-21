@@ -10,7 +10,6 @@ class ExamListState extends Equatable {
     required this.status,
     this.exams = const <ExamSummary>[],
     this.openRun,
-    this.subject,
   });
 
   const ExamListState.loading() : this(status: ExamListStatus.loading);
@@ -21,32 +20,36 @@ class ExamListState extends Equatable {
   /// The attempt the user left unfinished, shown as a continue banner.
   final ExamRun? openRun;
 
-  /// The subject the list is filtered by; null means every subject.
-  final String? subject;
-
-  /// Every subject that has at least one exam, in the order they appear.
-  List<String> get subjects {
-    final List<String> names = <String>[];
+  /// The exams under the subject they belong to, in the order the subjects
+  /// first appear. The page reads subject by subject, like the course each
+  /// exam comes from.
+  List<ExamGroup> get groups {
+    final List<ExamGroup> groups = <ExamGroup>[];
     for (final ExamSummary exam in exams) {
-      if (!names.contains(exam.subjectName)) {
-        names.add(exam.subjectName);
+      final int at = groups.indexWhere(
+        (ExamGroup group) => group.subject == exam.subjectName,
+      );
+      if (at == -1) {
+        groups.add(
+          ExamGroup(subject: exam.subjectName, exams: <ExamSummary>[exam]),
+        );
+      } else {
+        groups[at].exams.add(exam);
       }
     }
-    return names;
-  }
-
-  List<ExamSummary> get visibleExams {
-    final String? current = subject;
-    if (current == null) {
-      return exams;
-    }
-    return exams
-        .where((ExamSummary exam) => exam.subjectName == current)
-        .toList(growable: false);
+    return groups;
   }
 
   bool get isEmpty => status == ExamListStatus.ready && exams.isEmpty;
 
   @override
-  List<Object?> get props => <Object?>[status, exams, openRun, subject];
+  List<Object?> get props => <Object?>[status, exams, openRun];
+}
+
+/// One subject and the exams filed under it.
+class ExamGroup {
+  ExamGroup({required this.subject, required this.exams});
+
+  final String subject;
+  final List<ExamSummary> exams;
 }
