@@ -7,6 +7,7 @@ import 'package:isnad/features/exams/data/exam_repository.dart';
 import 'package:isnad/features/exams/domain/exam_parser.dart';
 import 'package:isnad/features/exams/presentation/import/import_exam_cubit.dart';
 import 'package:isnad/features/exams/presentation/import/import_exam_screen.dart';
+import 'package:isnad/features/subjects/data/subject_repository.dart';
 import 'package:isnad/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -46,11 +47,17 @@ void main() {
   });
 
   late AppDatabase database;
+  late SubjectRepository subjects;
   late ImportExamCubit cubit;
 
   setUp(() async {
     database = await AppDatabase.open(path: inMemoryDatabasePath);
-    cubit = ImportExamCubit(const ExamParser(), ExamRepository(database));
+    subjects = SubjectRepository(database);
+    cubit = ImportExamCubit(
+      const ExamParser(),
+      ExamRepository(database),
+      subjects,
+    );
   });
 
   tearDown(() async {
@@ -108,5 +115,37 @@ void main() {
 
     expect(find.text('أخطاء (1)'), findsOneWidget);
     expect(find.text('احفظ الامتحان'), findsNothing);
+  });
+
+  testWidgets('waits for a subject the user has before saving', (
+    WidgetTester tester,
+  ) async {
+    await subjects.add('Math');
+    await subjects.add('physics');
+    await pumpScreen(tester);
+
+    cubit.parseText(jsonEncode(examJson()));
+    await tester.pumpAndSettle();
+
+    // The file's subject is not one of theirs, so nothing is picked yet.
+    expect(find.text('المادة في الملف: Modeling and Simulation'), findsOneWidget);
+    final Finder save = find.widgetWithText(FilledButton, 'احفظ الامتحان');
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
+
+    cubit.setSubject('Math');
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+  });
+
+  testWidgets('sends the user to settings when there are no subjects', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(tester);
+
+    cubit.parseText(jsonEncode(examJson()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('افتح المواد'), findsOneWidget);
   });
 }

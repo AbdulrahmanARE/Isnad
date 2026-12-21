@@ -7,6 +7,8 @@ import 'package:isnad/features/exams/domain/exam_parser.dart';
 import 'package:isnad/features/exams/domain/models/exam_issue.dart';
 import 'package:isnad/features/exams/presentation/import/import_exam_cubit.dart';
 import 'package:isnad/features/exams/presentation/import/import_exam_state.dart';
+import 'package:isnad/features/subjects/data/subject_repository.dart';
+import 'package:isnad/features/subjects/domain/subject.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Map<String, dynamic> validExamJson() {
@@ -45,13 +47,23 @@ void main() {
 
   late AppDatabase database;
   late ExamRepository repository;
+  late SubjectRepository subjects;
   late ImportExamCubit cubit;
 
   setUp(() async {
     database = await AppDatabase.open(path: inMemoryDatabasePath);
     repository = ExamRepository(database);
-    cubit = ImportExamCubit(const ExamParser(), repository);
+    subjects = SubjectRepository(database);
+    cubit = ImportExamCubit(const ExamParser(), repository, subjects);
   });
+
+  /// The subjects the user keeps in settings, loaded into the picker.
+  Future<void> keepSubjects(List<String> names) async {
+    for (final String name in names) {
+      await subjects.add(name);
+    }
+    await cubit.loadSubjects();
+  }
 
   tearDown(() async {
     await cubit.close();
@@ -96,6 +108,7 @@ void main() {
   });
 
   test('saving stores the exam and reports its id', () async {
+    await keepSubjects(<String>['Modeling and Simulation']);
     cubit.parseText(jsonEncode(validExamJson()), sourceName: 'chapter1.json');
 
     final bool saved = await cubit.save();
@@ -108,6 +121,7 @@ void main() {
   });
 
   test('starts the name from the json and saves the edited one', () async {
+    await keepSubjects(<String>['Modeling and Simulation']);
     cubit.parseText(jsonEncode(validExamJson()), sourceName: 'chapter1.json');
 
     // The field starts with the name the model put in the file.
@@ -121,6 +135,7 @@ void main() {
   });
 
   test('an empty name falls back to the name in the json', () async {
+    await keepSubjects(<String>['Modeling and Simulation']);
     cubit.parseText(jsonEncode(validExamJson()));
     cubit.setTitle('   ');
     await cubit.save();
@@ -136,5 +151,46 @@ void main() {
 
     expect(saved, isFalse);
     expect(await repository.listExams(), isEmpty);
+  });
+
+  test('saving waits for a subject from the list', () async {
+    cubit.parseText(jsonEncode(validExamJson()));
+
+    expect(cubit.state.subject, isEmpty);
+    expect(cubit.state.hasSubject, isFalse);
+    expect(await cubit.save(), isFalse);
+    expect(await repository.listExams(), isEmpty);
+  });
+
+  test('takes the matching subject from the list, not the json spelling', () async {
+    await keepSubjects(<String>['modeling and simulation']);
+
+    cubit.parseText(jsonEncode(validExamJson()));
+
+    expect(cubit.state.subject, 'modeling and simulation');
+  });
+
+  test('picks the only subject on its own', () async {
+    await keepSubjects(<String>['Math']);
+
+    cubit.parseText(jsonEncode(validExamJson()));
+
+    expect(cubit.state.subject, 'Math');
+  });
+
+  test('saving never adds a subject to the list', () async {
+    await keepSubjects(<String>['Math', 'physics']);
+    cubit.parseText(jsonEncode(validExamJson()));
+
+    // Two subjects and the file's one is neither, so the user picks.
+    expect(cubit.state.subject, isEmpty);
+    cubit.setSubject('Math');
+
+    expect(await cubit.save(), isTrue);
+    final List<Subject> list = await subjects.list();
+    expect(
+      list.map((Subject subject) => subject.name),
+      <String>['Math', 'physics'],
+    );
   });
 }

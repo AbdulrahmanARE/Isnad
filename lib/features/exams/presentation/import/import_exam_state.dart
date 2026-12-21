@@ -83,8 +83,13 @@ class ImportExamState extends Equatable {
     );
   }
 
-  /// Same state with a fresh subject list, used when the picker loads.
-  ImportExamState withSubjects(List<String> subjects) {
+  /// Whether a subject is chosen. Saving waits for it, because subjects only
+  /// come from the list the user keeps in settings.
+  bool get hasSubject => subject.trim().isNotEmpty;
+
+  /// Same state with a fresh subject list and the subject it resolves to,
+  /// used when the picker loads.
+  ImportExamState withSubjects(List<String> subjects, String subject) {
     return ImportExamState._(
       status: status,
       result: result,

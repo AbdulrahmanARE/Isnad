@@ -322,8 +322,16 @@
   },
   "settingsSubjects": "المواد",
   "importSubjectLabel": "المادة",
-  "importSubjectNew": "مادة جديدة",
-  "importSubjectPick": "اختار من المواد",
-  "importSubjectHint": "اكتب اسم المادة",
-  "settingsSubjectsHint": "قايمة المواد اللي بتختار منها وقت إضافة امتحان"
+  "settingsSubjectsHint": "قايمة المواد اللي بتختار منها وقت إضافة امتحان",
+  "importSubjectNone": "لسه مفيش مواد عندك. ضيف مادة من الإعدادات الأول.",
+  "importSubjectManage": "افتح المواد",
+  "importSubjectFromFile": "المادة في الملف: {name}",
+  "importSubjectRequired": "اختار المادة الأول عشان تحفظ.",
+  "@importSubjectFromFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

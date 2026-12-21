@@ -986,29 +986,35 @@ abstract class AppLocalizations {
   /// **'Subject'**
   String get importSubjectLabel;
 
-  /// No description provided for @importSubjectNew.
-  ///
-  /// In en, this message translates to:
-  /// **'New subject'**
-  String get importSubjectNew;
-
-  /// No description provided for @importSubjectPick.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick from your subjects'**
-  String get importSubjectPick;
-
-  /// No description provided for @importSubjectHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Type the subject name'**
-  String get importSubjectHint;
-
   /// No description provided for @settingsSubjectsHint.
   ///
   /// In en, this message translates to:
-  /// **'The list you pick from when adding an exam'**
+  /// **'The subjects you pick from when you add an exam'**
   String get settingsSubjectsHint;
+
+  /// No description provided for @importSubjectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no subjects yet. Add one in settings first.'**
+  String get importSubjectNone;
+
+  /// No description provided for @importSubjectManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open subjects'**
+  String get importSubjectManage;
+
+  /// No description provided for @importSubjectFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject in the file: {name}'**
+  String importSubjectFromFile(String name);
+
+  /// No description provided for @importSubjectRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a subject before saving.'**
+  String get importSubjectRequired;
 }
 
 class _AppLocalizationsDelegate
