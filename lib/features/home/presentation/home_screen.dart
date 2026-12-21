@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../exams/presentation/import/import_exam_cubit.dart';
 import '../../exams/presentation/import/import_exam_screen.dart';
 import '../../exams/presentation/list/exam_list_cubit.dart';
 import '../../exams/presentation/list/exam_list_view.dart';
@@ -31,22 +32,22 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _onDestination(int index) async {
-    if (index == 2) {
-      await Navigator.of(context).push(ImportExamScreen.route());
-      // A saved import must show up in the list straight away, and it moves
-      // the dashboard numbers too.
-      await _examList.load();
-      await _stats.load();
+    if (index == _index) {
       return;
     }
-    if (index == 3) {
-      await Navigator.of(context).push(SettingsScreen.route());
-      return;
-    }
+    // Adding an exam and the settings live inside the shell too, so the bar
+    // never disappears under the user.
+    final bool leavingImport = _index == 2;
     if (index == 1) {
       await _stats.load();
     }
     setState(() => _index = index);
+    if (leavingImport) {
+      // A saved import must show up in the list straight away, and it moves
+      // the dashboard numbers too.
+      await _examList.load();
+      await _stats.load();
+    }
   }
 
   @override
@@ -57,22 +58,29 @@ class _HomeScreenState extends State<HomeScreen> {
       providers: <BlocProvider<dynamic>>[
         BlocProvider<ExamListCubit>.value(value: _examList),
         BlocProvider<StatsCubit>.value(value: _stats),
+        BlocProvider<ImportExamCubit>(
+          create: (BuildContext context) => getIt<ImportExamCubit>(),
+        ),
       ],
       child: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: <Widget>[
-              AppHeader(title: l10n.appTitle),
-              Expanded(
-                child: IndexedStack(
-                  index: _index,
-                  children: const <Widget>[ExamListView(), StatsView()],
-                ),
+        body: switch (_index) {
+          2 => const ImportExamScreen(),
+          3 => const SettingsScreen(),
+          _ => SafeArea(
+              bottom: false,
+              child: Column(
+                children: <Widget>[
+                  AppHeader(title: l10n.appTitle),
+                  Expanded(
+                    child: IndexedStack(
+                      index: _index,
+                      children: const <Widget>[ExamListView(), StatsView()],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
+        },
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: _onDestination,
