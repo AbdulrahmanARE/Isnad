@@ -95,7 +95,11 @@ class SettingsScreen extends StatelessWidget {
               children: <Widget>[
                 AppHeader(
                   title: l10n.settingsTitle,
-                  onBack: () => Navigator.of(context).maybePop(),
+                  // It is a tab in the home shell, so there is nothing to go
+                  // back to; pushed, it keeps the way out.
+                  onBack: Navigator.of(context).canPop()
+                      ? () => Navigator.of(context).maybePop()
+                      : null,
                   trailing: Container(
                     width: 38,
                     height: 38,

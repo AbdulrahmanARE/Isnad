@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../subjects/presentation/subjects_screen.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/exam_parser.dart';
@@ -114,130 +115,148 @@ class _ImportExamViewState extends State<_ImportExamView> {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.importTitle)),
-      body: BlocConsumer<ImportExamCubit, ImportExamState>(
-        listenWhen: (ImportExamState previous, ImportExamState current) =>
-            current.result?.exam != null &&
-            previous.result?.exam != current.result?.exam,
-        // A freshly parsed exam puts its own name in the field; the user can
-        // then change it before saving.
-        listener: (BuildContext context, ImportExamState state) {
-          _titleController.text = state.title;
-        },
-        builder: (BuildContext context, ImportExamState state) {
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: <Widget>[
-              _StepHeader(text: l10n.importPromptStep),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            AppHeader(
+              title: l10n.importTitle,
+              // It is a tab in the home shell, so there is nothing to go back
+              // to; pushed, it keeps the way out.
+              onBack: Navigator.of(context).canPop()
+                  ? () => Navigator.of(context).maybePop()
+                  : null,
+            ),
+            Expanded(
+              child: BlocConsumer<ImportExamCubit, ImportExamState>(
+                listenWhen:
+                    (ImportExamState previous, ImportExamState current) =>
+                        current.result?.exam != null &&
+                        previous.result?.exam != current.result?.exam,
+                // A freshly parsed exam puts its own name in the field; the
+                // user can then change it before saving.
+                listener: (BuildContext context, ImportExamState state) {
+                  _titleController.text = state.title;
+                },
+                builder: (BuildContext context, ImportExamState state) {
+                  return ListView(
+                    padding: const EdgeInsets.all(16),
                     children: <Widget>[
-                      Text(
-                        l10n.importPromptHint,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.tonalIcon(
-                          onPressed: _copyPrompt,
-                          icon: const Icon(Icons.copy_all_outlined),
-                          label: Text(l10n.importCopyPrompt),
+                      _StepHeader(text: l10n.importPromptStep),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                l10n.importPromptHint,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton.tonalIcon(
+                                  onPressed: _copyPrompt,
+                                  icon: const Icon(Icons.copy_all_outlined),
+                                  label: Text(l10n.importCopyPrompt),
+                                ),
+                              ),
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: TextButton(
+                                  onPressed: () => Navigator.of(context)
+                                      .push(PromptScreen.route()),
+                                  child: Text(l10n.importPromptOpen),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
-                          onPressed: () => Navigator.of(context)
-                              .push(PromptScreen.route()),
-                          child: Text(l10n.importPromptOpen),
-                        ),
+                      const SizedBox(height: 24),
+                      _StepHeader(text: l10n.importImportStep),
+                      const SizedBox(height: 8),
+                      SegmentedButton<ImportMode>(
+                        segments: <ButtonSegment<ImportMode>>[
+                          ButtonSegment<ImportMode>(
+                            value: ImportMode.file,
+                            label: Text(l10n.importModeFile),
+                            icon: const Icon(Icons.folder_open_outlined),
+                          ),
+                          ButtonSegment<ImportMode>(
+                            value: ImportMode.paste,
+                            label: Text(l10n.importModePaste),
+                            icon: const Icon(Icons.content_paste_outlined),
+                          ),
+                        ],
+                        selected: <ImportMode>{_mode},
+                        onSelectionChanged: (Set<ImportMode> selection) {
+                          setState(() => _mode = selection.first);
+                        },
                       ),
+                      const SizedBox(height: 16),
+                      if (_mode == ImportMode.file)
+                        OutlinedButton.icon(
+                          onPressed: state.isBusy ? null : _pickFile,
+                          icon: const Icon(Icons.upload_file_outlined),
+                          label: Text(l10n.importPickFile),
+                        )
+                      else ...<Widget>[
+                        TextField(
+                          controller: _controller,
+                          minLines: 8,
+                          maxLines: 14,
+                          style: const TextStyle(fontFamily: 'monospace'),
+                          decoration: InputDecoration(
+                            labelText: l10n.importPasteLabel,
+                            hintText: l10n.importPasteHint,
+                            border: const OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton.tonalIcon(
+                          onPressed: state.isBusy
+                              ? null
+                              : () => context
+                                  .read<ImportExamCubit>()
+                                  .parseText(_controller.text),
+                          icon: const Icon(Icons.fact_check_outlined),
+                          label: Text(l10n.importReady),
+                        ),
+                      ],
+                      if (state.isBusy) ...<Widget>[
+                        const SizedBox(height: 24),
+                        const Center(child: CircularProgressIndicator()),
+                      ],
+                      if (state.result?.exam != null) ...<Widget>[
+                        const SizedBox(height: 24),
+                        TextField(
+                          controller: _titleController,
+                          onChanged: context.read<ImportExamCubit>().setTitle,
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            labelText: l10n.importNameLabel,
+                            hintText: l10n.importNameHint,
+                            border: const OutlineInputBorder(),
+                            prefixIcon: const Icon(
+                              Icons.drive_file_rename_outline,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _SubjectPicker(state: state),
+                      ],
+                      if (state.result != null) ...<Widget>[
+                        const SizedBox(height: 16),
+                        _ResultSection(state: state),
+                      ],
                     ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              _StepHeader(text: l10n.importImportStep),
-              const SizedBox(height: 8),
-              SegmentedButton<ImportMode>(
-                segments: <ButtonSegment<ImportMode>>[
-                  ButtonSegment<ImportMode>(
-                    value: ImportMode.file,
-                    label: Text(l10n.importModeFile),
-                    icon: const Icon(Icons.folder_open_outlined),
-                  ),
-                  ButtonSegment<ImportMode>(
-                    value: ImportMode.paste,
-                    label: Text(l10n.importModePaste),
-                    icon: const Icon(Icons.content_paste_outlined),
-                  ),
-                ],
-                selected: <ImportMode>{_mode},
-                onSelectionChanged: (Set<ImportMode> selection) {
-                  setState(() => _mode = selection.first);
+                  );
                 },
               ),
-              const SizedBox(height: 16),
-              if (_mode == ImportMode.file)
-                OutlinedButton.icon(
-                  onPressed: state.isBusy ? null : _pickFile,
-                  icon: const Icon(Icons.upload_file_outlined),
-                  label: Text(l10n.importPickFile),
-                )
-              else ...<Widget>[
-                TextField(
-                  controller: _controller,
-                  minLines: 8,
-                  maxLines: 14,
-                  style: const TextStyle(fontFamily: 'monospace'),
-                  decoration: InputDecoration(
-                    labelText: l10n.importPasteLabel,
-                    hintText: l10n.importPasteHint,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                FilledButton.tonalIcon(
-                  onPressed: state.isBusy
-                      ? null
-                      : () => context
-                          .read<ImportExamCubit>()
-                          .parseText(_controller.text),
-                  icon: const Icon(Icons.fact_check_outlined),
-                  label: Text(l10n.importReady),
-                ),
-              ],
-              if (state.isBusy) ...<Widget>[
-                const SizedBox(height: 24),
-                const Center(child: CircularProgressIndicator()),
-              ],
-              if (state.result?.exam != null) ...<Widget>[
-                const SizedBox(height: 24),
-                TextField(
-                  controller: _titleController,
-                  onChanged: context.read<ImportExamCubit>().setTitle,
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    labelText: l10n.importNameLabel,
-                    hintText: l10n.importNameHint,
-                    border: const OutlineInputBorder(),
-                    prefixIcon: const Icon(Icons.drive_file_rename_outline),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _SubjectPicker(state: state),
-              ],
-              if (state.result != null) ...<Widget>[
-                const SizedBox(height: 16),
-                _ResultSection(state: state),
-              ],
-            ],
-          );
-        },
+            ),
+          ],
+        ),
       ),
     );
   }
