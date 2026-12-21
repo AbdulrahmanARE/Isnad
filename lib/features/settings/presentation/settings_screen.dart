@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/settings/settings_state.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../subjects/presentation/subjects_screen.dart';
@@ -92,7 +93,24 @@ class SettingsScreen extends StatelessWidget {
 
             return Column(
               children: <Widget>[
-                _SettingsHeader(title: l10n.settingsTitle),
+                AppHeader(
+                  title: l10n.settingsTitle,
+                  onBack: () => Navigator.of(context).maybePop(),
+                  trailing: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: AppPalette.row(context),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppPalette.border(context)),
+                    ),
+                    child: Icon(
+                      Icons.settings_outlined,
+                      color: AppPalette.icon(context),
+                      size: 20,
+                    ),
+                  ),
+                ),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (BuildContext context, BoxConstraints space) {
@@ -125,54 +143,6 @@ class SettingsScreen extends StatelessWidget {
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-/// The bar at the top: the way back, the title, and the app's mark.
-class _SettingsHeader extends StatelessWidget {
-  const _SettingsHeader({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-      child: Row(
-        children: <Widget>[
-          IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.arrow_back, size: 20),
-          ),
-          Expanded(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppPalette.row(context),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppPalette.border(context)),
-            ),
-            child: Icon(
-              Icons.settings_outlined,
-              color: AppPalette.icon(context),
-              size: 20,
-            ),
-          ),
-        ],
       ),
     );
   }

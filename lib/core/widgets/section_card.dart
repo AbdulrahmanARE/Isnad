@@ -21,10 +21,10 @@ class SectionCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 13, 12, 12),
+      padding: const EdgeInsets.fromLTRB(10, 11, 10, 10),
       decoration: BoxDecoration(
         color: AppPalette.card(context),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppPalette.border(context)),
       ),
       child: Column(
@@ -32,7 +32,7 @@ class SectionCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 10),
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
             child: Row(
               children: <Widget>[
                 Icon(icon, size: 19, color: AppPalette.icon(context)),
@@ -49,7 +49,7 @@ class SectionCard extends StatelessWidget {
             ),
           ),
           for (int i = 0; i < children.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(height: 9),
+            if (i > 0) const SizedBox(height: 8),
             children[i],
           ],
         ],
@@ -64,6 +64,7 @@ class SectionRow extends StatelessWidget {
   const SectionRow({
     super.key,
     required this.label,
+    this.subtitle,
     this.icon,
     this.iconColor,
     this.trailing,
@@ -71,6 +72,9 @@ class SectionRow extends StatelessWidget {
   });
 
   final String label;
+
+  /// A second, smaller line under the label.
+  final String? subtitle;
   final IconData? icon;
   final Color? iconColor;
   final Widget? trailing;
@@ -88,8 +92,8 @@ class SectionRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 54),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          constraints: const BoxConstraints(minHeight: 50),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: radius,
             border: Border.all(color: AppPalette.border(context)),
@@ -105,9 +109,28 @@ class SectionRow extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               Expanded(
-                child: Text(
-                  label,
-                  style: theme.textTheme.bodyMedium,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    if (subtitle != null) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppPalette.muted(context),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               if (trailing != null) ...<Widget>[

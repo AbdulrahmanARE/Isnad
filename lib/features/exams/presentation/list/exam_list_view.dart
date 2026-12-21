@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/section_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/models/exam_run.dart';
 import '../../domain/models/exam_summary.dart';
@@ -51,31 +52,36 @@ class _ExamListBody extends StatelessWidget {
 
     if (openRun != null) {
       children.add(
-        _ContinueBanner(
-          run: openRun,
-          examTitle: _titleOf(state, openRun.examId),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _ContinueBanner(
+            run: openRun,
+            examTitle: _titleOf(state, openRun.examId),
+          ),
         ),
       );
-      children.add(const SizedBox(height: 12));
     }
 
-    // One section per subject, its exams underneath.
+    // One card per subject, its exams as rows inside it.
     for (final ExamGroup group in state.groups) {
-      children.add(_SubjectHeader(subject: group.subject));
-      for (final ExamSummary exam in group.exams) {
-        children.add(
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _ExamTile(exam: exam),
+      children.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: SectionCard(
+            title: group.subject,
+            icon: Icons.menu_book_outlined,
+            children: <Widget>[
+              for (final ExamSummary exam in group.exams) _ExamTile(exam: exam),
+            ],
           ),
-        );
-      }
+        ),
+      );
     }
 
     return ListView(
       // Keeps pull to refresh working even when the list is short.
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
       children: children,
     );
   }
@@ -87,41 +93,6 @@ class _ExamListBody extends StatelessWidget {
       }
     }
     return '';
-  }
-}
-
-/// The subject that heads its exams. The cards below it stop repeating it.
-class _SubjectHeader extends StatelessWidget {
-  const _SubjectHeader({required this.subject});
-
-  final String subject;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 8),
-      child: Row(
-        children: <Widget>[
-          Icon(
-            Icons.menu_book_outlined,
-            size: 18,
-            color: theme.colorScheme.primary,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              subject,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -141,17 +112,17 @@ class _ContinueBanner extends StatelessWidget {
 
     return Material(
       color: theme.colorScheme.primary,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => Navigator.of(context).push(
           ExamRunScreen.resumeRoute(examId: run.examId),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child: Row(
             children: <Widget>[
-              Icon(Icons.play_circle_fill, color: foreground, size: 36),
+              Icon(Icons.play_circle_fill, color: foreground, size: 26),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -203,88 +174,74 @@ class _ExamTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        // An open attempt goes straight back to where it stopped; a finished
-        // one starts a new attempt from the settings screen.
-        onTap: () => Navigator.of(context).push(
-          exam.hasOpenRun
-              ? ExamRunScreen.resumeRoute(examId: exam.id)
-              : ExamRunSettingsScreen.route(examId: exam.id),
-        ),
-        title: Text(
-          exam.title,
-          style: theme.textTheme.titleMedium,
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                l10n.importQuestionCount(exam.questionCount),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+    final String subtitle = <String>[
+      l10n.importQuestionCount(exam.questionCount),
+      if (exam.lastScorePercent != null)
+        l10n.runLastScore(exam.lastScorePercent!),
+    ].join(' · ');
+
+    return SectionRow(
+      label: exam.title,
+      subtitle: subtitle,
+      // An open attempt goes straight back to where it stopped; a finished
+      // one starts a new attempt from the settings screen.
+      onTap: () => Navigator.of(context).push(
+        exam.hasOpenRun
+            ? ExamRunScreen.resumeRoute(examId: exam.id)
+            : ExamRunSettingsScreen.route(examId: exam.id),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (exam.hasOpenRun)
+            TextButton(
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () => Navigator.of(context).push(
+                ExamRunScreen.resumeRoute(examId: exam.id),
+              ),
+              child: Text(l10n.runResumeAction),
+            ),
+          PopupMenuButton<String>(
+            tooltip: l10n.examMenuTooltip,
+            iconSize: 20,
+            padding: EdgeInsets.zero,
+            onSelected: (String action) {
+              if (action == 'rename') {
+                _rename(context, exam);
+              } else if (action == 'delete') {
+                _delete(context, exam);
+              }
+            },
+            itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(
+                value: 'rename',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.drive_file_rename_outline),
+                  title: Text(l10n.examMenuRename),
                 ),
               ),
-              if (exam.lastScorePercent != null)
-                Text(
-                  l10n.runLastScore(exam.lastScorePercent!),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                  ),
+              PopupMenuItem<String>(
+                value: 'delete',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.delete_outline),
+                  title: Text(l10n.examMenuDelete),
                 ),
+              ),
             ],
           ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (exam.hasOpenRun)
-              TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  ExamRunScreen.resumeRoute(examId: exam.id),
-                ),
-                child: Text(l10n.runResumeAction),
-              )
-            else
-              const Icon(Icons.chevron_right),
-            PopupMenuButton<String>(
-              tooltip: l10n.examMenuTooltip,
-              onSelected: (String action) {
-                if (action == 'rename') {
-                  _rename(context, exam);
-                } else if (action == 'delete') {
-                  _delete(context, exam);
-                }
-              },
-              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: 'rename',
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.drive_file_rename_outline),
-                    title: Text(l10n.examMenuRename),
-                  ),
-                ),
-                PopupMenuItem<String>(
-                  value: 'delete',
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.delete_outline),
-                    title: Text(l10n.examMenuDelete),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
+
   Future<void> _rename(BuildContext context, ExamSummary exam) async {
     final ExamListCubit cubit = context.read<ExamListCubit>();
 

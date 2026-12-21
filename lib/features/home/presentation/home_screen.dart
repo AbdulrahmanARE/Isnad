@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../exams/presentation/import/import_exam_screen.dart';
 import '../../exams/presentation/list/exam_list_cubit.dart';
@@ -58,10 +59,19 @@ class _HomeScreenState extends State<HomeScreen> {
         BlocProvider<StatsCubit>.value(value: _stats),
       ],
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.appTitle)),
-        body: IndexedStack(
-          index: _index,
-          children: const <Widget>[ExamListView(), StatsView()],
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: <Widget>[
+              AppHeader(title: l10n.appTitle),
+              Expanded(
+                child: IndexedStack(
+                  index: _index,
+                  children: const <Widget>[ExamListView(), StatsView()],
+                ),
+              ),
+            ],
+          ),
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
