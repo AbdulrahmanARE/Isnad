@@ -362,6 +362,24 @@ abstract class AppLocalizations {
   /// **'Copied'**
   String get promptCopied;
 
+  /// No description provided for @promptOutputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How you want the result'**
+  String get promptOutputLabel;
+
+  /// No description provided for @promptOutputFile.
+  ///
+  /// In en, this message translates to:
+  /// **'A JSON file'**
+  String get promptOutputFile;
+
+  /// No description provided for @promptOutputBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'A copyable block'**
+  String get promptOutputBlock;
+
   /// No description provided for @promptStep1.
   ///
   /// In en, this message translates to:

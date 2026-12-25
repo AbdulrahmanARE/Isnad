@@ -169,6 +169,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promptCopied => 'Copied';
 
   @override
+  String get promptOutputLabel => 'How you want the result';
+
+  @override
+  String get promptOutputFile => 'A JSON file';
+
+  @override
+  String get promptOutputBlock => 'A copyable block';
+
+  @override
   String get promptStep1 =>
       'Download the course files (slides, notes, the doctor\'s question files).';
 
