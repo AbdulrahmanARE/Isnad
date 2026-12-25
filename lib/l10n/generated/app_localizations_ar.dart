@@ -165,6 +165,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get promptCopied => 'اتنسخ';
 
   @override
+  String get promptOutputLabel => 'عايز الناتج إزاي';
+
+  @override
+  String get promptOutputFile => 'ملف JSON';
+
+  @override
+  String get promptOutputBlock => 'بلوك قابل للنسخ';
+
+  @override
   String get promptStep1 =>
       'نزّل ملفات المادة (السلايدات والملزمة وملفات أسئلة الدكتور).';
 

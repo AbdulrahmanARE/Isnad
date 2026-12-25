@@ -8,6 +8,7 @@ import '../../domain/models/exam.dart';
 import '../../../subjects/data/subject_repository.dart';
 import '../../../subjects/domain/subject.dart';
 import '../../domain/models/exam_issue.dart';
+import '../../../../core/json/invisible_marks.dart';
 import 'import_exam_state.dart';
 
 /// Reads exam text the user pasted or picked from a file, then saves it.
@@ -38,7 +39,10 @@ class ImportExamCubit extends Cubit<ImportExamState> {
 
     final Object? decoded;
     try {
-      decoded = jsonDecode(trimmed);
+      // Copied text carries invisible direction marks, and some AI tools
+      // escape brackets (`\[`) which JSON does not allow. Both are repaired
+      // before decoding; the exam text inside the strings is left alone.
+      decoded = jsonDecode(repairJsonText(trimmed));
     } on FormatException {
       emit(
         ImportExamState.ready(

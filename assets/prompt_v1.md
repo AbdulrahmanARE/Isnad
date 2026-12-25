@@ -23,7 +23,7 @@ HARD RULES
 10. For `tf` questions use exactly two options with ids "true" and "false".
 11. For `mcq` use 4 options with ids "a", "b", "c", "d".
 12. `correctAnswer.optionIds` must contain ids that exist in `options`.
-13. Output raw JSON only. No markdown fences, no explanation before or after.
+13. {{OUTPUT_RULE}}
 
 OUTPUT SHAPE
 {
