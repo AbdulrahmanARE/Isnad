@@ -158,6 +158,9 @@
   "runOptionsOrderOriginal": "Original order",
   "runOptionsOrderRandom": "Random",
   "runCountTitle": "How many questions",
+  "runAutoAdvanceTitle": "Auto-advance",
+  "runAutoAdvanceLabel": "Move on when the answer is correct",
+  "runAutoAdvanceHint": "A wrong or unanswered question waits for you",
   "runStart": "Start the exam",
   "runQuestionOf": "Question {current} of {total}",
   "@runQuestionOf": {

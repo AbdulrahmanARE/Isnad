@@ -158,6 +158,9 @@
   "runOptionsOrderOriginal": "بالترتيب الأصلي",
   "runOptionsOrderRandom": "عشوائي",
   "runCountTitle": "عدد الأسئلة",
+  "runAutoAdvanceTitle": "الانتقال التلقائي",
+  "runAutoAdvanceLabel": "انتقل للسؤال التالي لما الإجابة تبقى صح",
+  "runAutoAdvanceHint": "لو الإجابة غلط أو ما جاوبتش، الشاشة بتستنى ضغطتك",
   "runStart": "ابدأ الامتحان",
   "runQuestionOf": "سؤال {current} من {total}",
   "@runQuestionOf": {

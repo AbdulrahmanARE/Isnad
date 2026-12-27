@@ -80,6 +80,14 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
   /// lost.
   Future<void> _queue = Future<void>.value();
 
+  /// How long a correct answer stays on screen before the run moves on: long
+  /// enough to see the mark, short enough not to feel like waiting.
+  static const Duration _autoAdvanceDelay = Duration(milliseconds: 900);
+
+  /// The pending move to the next question. Cancelled whenever another answer
+  /// lands, the screen closes, or the user moves on by hand.
+  Timer? _autoAdvance;
+
   /// When this sitting started, and how long the attempt took before it. The
   /// two together are the attempt's time, worked out here so the number on
   /// screen and the number saved can never disagree.
@@ -88,10 +96,10 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
   late final int _carried = widget.initialElapsedSeconds;
 
   int get _elapsedNow => elapsedSoFar(
-        carriedSeconds: _carried,
-        sessionStart: _sessionStart,
-        now: DateTime.now(),
-      );
+    carriedSeconds: _carried,
+    sessionStart: _sessionStart,
+    now: DateTime.now(),
+  );
 
   @override
   void initState() {
@@ -110,7 +118,34 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _autoAdvance?.cancel();
     super.dispose();
+  }
+
+  /// Moves to the next question by itself after a correct answer, when the run
+  /// was set up that way. A wrong or unanswered question never moves, and the
+  /// last question always waits for the finish button.
+  void _scheduleAutoAdvance(ExamRunState state) {
+    _autoAdvance?.cancel();
+    _autoAdvance = null;
+    if (!state.config.autoAdvanceOnCorrect ||
+        !state.currentAnswered ||
+        !state.isCorrect(state.index) ||
+        state.index + 1 >= state.total) {
+      return;
+    }
+    final int from = state.index;
+    _autoAdvance = Timer(_autoAdvanceDelay, () {
+      if (!mounted) {
+        return;
+      }
+      final ExamRunCubit cubit = context.read<ExamRunCubit>();
+      // The user may have moved on by hand in the meantime, so this only moves
+      // when the run is still on the question that was answered.
+      if (cubit.state.index == from) {
+        cubit.next();
+      }
+    });
   }
 
   Future<void> _save(ExamRunState state) {
@@ -186,58 +221,64 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
 
     return BlocListener<ExamRunCubit, ExamRunState>(
       listenWhen: (ExamRunState previous, ExamRunState current) =>
-          previous.answers != current.answers ||
-          previous.index != current.index,
-      listener: (BuildContext context, ExamRunState state) => _save(state),
-      child: BlocBuilder<ExamRunCubit, ExamRunState>(
-        builder: (BuildContext context, ExamRunState state) {
-          final ExamRunCubit cubit = context.read<ExamRunCubit>();
-          final RunQuestion current = state.current;
-          final bool answered = state.currentAnswered;
+          previous.answers != current.answers,
+      listener: (BuildContext context, ExamRunState state) =>
+          _scheduleAutoAdvance(state),
+      child: BlocListener<ExamRunCubit, ExamRunState>(
+        listenWhen: (ExamRunState previous, ExamRunState current) =>
+            previous.answers != current.answers ||
+            previous.index != current.index,
+        listener: (BuildContext context, ExamRunState state) => _save(state),
+        child: BlocBuilder<ExamRunCubit, ExamRunState>(
+          builder: (BuildContext context, ExamRunState state) {
+            final ExamRunCubit cubit = context.read<ExamRunCubit>();
+            final RunQuestion current = state.current;
+            final bool answered = state.currentAnswered;
 
-          return Scaffold(
-            body: SafeArea(
-              child: Column(
-                children: <Widget>[
-                  AppHeader(
-                    title: state.exam.title,
-                    onBack: () => Navigator.of(context).maybePop(),
-                    trailing: IconButton(
-                      tooltip: l10n.runFinish,
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => _finish(state),
-                      icon: const Icon(Icons.flag_outlined, size: 20),
+            return Scaffold(
+              body: SafeArea(
+                child: Column(
+                  children: <Widget>[
+                    AppHeader(
+                      title: state.exam.title,
+                      onBack: () => Navigator.of(context).maybePop(),
+                      trailing: IconButton(
+                        tooltip: l10n.runFinish,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _finish(state),
+                        icon: const Icon(Icons.flag_outlined, size: 20),
+                      ),
                     ),
-                  ),
-                  _ProgressHeader(
-                    state: state,
-                    seconds: _seconds,
-                    onGrid: () => _openGrid(context, state),
-                  ),
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      children: <Widget>[
-                        _QuestionCard(
-                          question: current.question,
-                          options: current.options,
-                          selected: state.currentSelection,
-                          answered: answered,
-                          onSelect: cubit.select,
-                        ),
-                      ],
+                    _ProgressHeader(
+                      state: state,
+                      seconds: _seconds,
+                      onGrid: () => _openGrid(context, state),
                     ),
-                  ),
-                  _BottomBar(
-                    state: state,
-                    cubit: cubit,
-                    onFinish: () => _finish(state),
-                  ),
-                ],
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        children: <Widget>[
+                          _QuestionCard(
+                            question: current.question,
+                            options: current.options,
+                            selected: state.currentSelection,
+                            answered: answered,
+                            onSelect: cubit.select,
+                          ),
+                        ],
+                      ),
+                    ),
+                    _BottomBar(
+                      state: state,
+                      cubit: cubit,
+                      onFinish: () => _finish(state),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -345,8 +386,9 @@ class _ProgressHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final double progress =
-        state.total == 0 ? 0 : state.answeredCount / state.total;
+    final double progress = state.total == 0
+        ? 0
+        : state.answeredCount / state.total;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -437,9 +479,7 @@ class _QuestionCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                _Badge(
-                  text: question.type == QuestionType.mcq ? 'MCQ' : 'T/F',
-                ),
+                _Badge(text: question.type == QuestionType.mcq ? 'MCQ' : 'T/F'),
                 if (question.topic != null) ...<Widget>[
                   const SizedBox(width: 8),
                   Flexible(

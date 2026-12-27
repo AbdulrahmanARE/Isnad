@@ -11,6 +11,7 @@ class RunConfig {
     required this.shuffleQuestions,
     required this.shuffleOptions,
     required this.count,
+    this.autoAdvanceOnCorrect = true,
   });
 
   final RunQuestionFilter filter;
@@ -19,6 +20,10 @@ class RunConfig {
 
   /// How many questions to solve. Resolved against the filtered list.
   final int count;
+
+  /// Whether a correct answer moves the run on by itself after a short pause.
+  /// A wrong or unanswered question always waits for the user.
+  final bool autoAdvanceOnCorrect;
 }
 
 /// One question as it is presented in a run: the options may be reordered.

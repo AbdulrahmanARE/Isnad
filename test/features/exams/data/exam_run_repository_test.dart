@@ -157,53 +157,115 @@ void main() {
     expect(open!.questionIds, <String>['q2', 'q1']);
   });
 
-  test('renaming keeps the questions and deleting takes the attempts too',
-      () async {
+  test(
+    'renaming keeps the questions and deleting takes the attempts too',
+    () async {
+      final int examId = await exams.saveExam(buildExam());
+      final int runId = await runs.startRun(
+        ExamRun(
+          examId: examId,
+          config: config,
+          questionIds: const <String>['q1', 'q2'],
+          answers: <int, Set<String>>{},
+          currentIndex: 0,
+          total: 2,
+        ),
+      );
+      await runs.finishRun(runId: runId, scorePercent: 50, correctCount: 1);
+
+      await exams.renameExam(examId, 'CS316 - الفصل الأول');
+      final summary = (await exams.listExams()).single;
+      expect(summary.title, 'CS316 - الفصل الأول');
+      expect(summary.questionCount, 2);
+      expect(summary.lastScorePercent, 50);
+
+      await exams.deleteExam(examId);
+      expect(await exams.listExams(), isEmpty);
+      expect(await runs.finishedRuns(examId), isEmpty);
+    },
+  );
+
+  test(
+    'the exam list carries the last score and the open-attempt flag',
+    () async {
+      final int examId = await exams.saveExam(buildExam());
+
+      expect((await exams.listExams()).single.hasOpenRun, isFalse);
+      expect((await exams.listExams()).single.lastScorePercent, isNull);
+
+      final int runId = await runs.startRun(
+        ExamRun(
+          examId: examId,
+          config: config,
+          questionIds: const <String>['q1', 'q2'],
+          answers: <int, Set<String>>{},
+          currentIndex: 0,
+          total: 2,
+        ),
+      );
+      await runs.finishRun(runId: runId, scorePercent: 100, correctCount: 2);
+
+      final summary = (await exams.listExams()).single;
+      expect(summary.lastScorePercent, 100);
+      expect(summary.hasOpenRun, isFalse);
+    },
+  );
+
+  test('keeps the auto-advance choice with the attempt', () async {
     final int examId = await exams.saveExam(buildExam());
-    final int runId = await runs.startRun(
+    await runs.startRun(
       ExamRun(
         examId: examId,
-        config: config,
+        config: const RunConfig(
+          filter: RunQuestionFilter.all,
+          shuffleQuestions: false,
+          shuffleOptions: false,
+          count: 2,
+          autoAdvanceOnCorrect: false,
+        ),
         questionIds: const <String>['q1', 'q2'],
         answers: <int, Set<String>>{},
         currentIndex: 0,
         total: 2,
       ),
     );
-    await runs.finishRun(runId: runId, scorePercent: 50, correctCount: 1);
 
-    await exams.renameExam(examId, 'CS316 - الفصل الأول');
-    final summary = (await exams.listExams()).single;
-    expect(summary.title, 'CS316 - الفصل الأول');
-    expect(summary.questionCount, 2);
-    expect(summary.lastScorePercent, 50);
-
-    await exams.deleteExam(examId);
-    expect(await exams.listExams(), isEmpty);
-    expect(await runs.finishedRuns(examId), isEmpty);
+    final ExamRun? open = await runs.openRun(examId);
+    expect(open!.config.autoAdvanceOnCorrect, isFalse);
   });
 
-  test('the exam list carries the last score and the open-attempt flag',
-      () async {
+  test('an attempt saved before the choice existed still moves on', () async {
     final int examId = await exams.saveExam(buildExam());
+    // A row written before the column had a value: the migration's default is
+    // what an older attempt gets.
+    await database.db.insert('exam_runs', <String, Object?>{
+      'exam_id': examId,
+      'filter': RunQuestionFilter.all.name,
+      'shuffle_questions': 0,
+      'shuffle_options': 0,
+      'question_count': 2,
+      'question_ids': '["q1","q2"]',
+      'answers': '{}',
+      'current_index': 0,
+      'total': 2,
+      'started_at': DateTime.now().toUtc().toIso8601String(),
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
 
-    expect((await exams.listExams()).single.hasOpenRun, isFalse);
-    expect((await exams.listExams()).single.lastScorePercent, isNull);
+    final ExamRun? open = await runs.openRun(examId);
+    expect(open!.config.autoAdvanceOnCorrect, isTrue);
+  });
 
-    final int runId = await runs.startRun(
-      ExamRun(
-        examId: examId,
-        config: config,
-        questionIds: const <String>['q1', 'q2'],
-        answers: <int, Set<String>>{},
-        currentIndex: 0,
-        total: 2,
-      ),
+  test('the schema carries the auto-advance column', () async {
+    final List<Map<String, Object?>> columns = await database.db.rawQuery(
+      'PRAGMA table_info(exam_runs)',
     );
-    await runs.finishRun(runId: runId, scorePercent: 100, correctCount: 2);
-
-    final summary = (await exams.listExams()).single;
-    expect(summary.lastScorePercent, 100);
-    expect(summary.hasOpenRun, isFalse);
+    final Map<String, Map<String, Object?>> byName =
+        <String, Map<String, Object?>>{
+          for (final Map<String, Object?> column in columns)
+            column['name']! as String: column,
+        };
+    expect(byName.containsKey('auto_advance'), isTrue);
+    expect(byName['auto_advance']!['dflt_value'], '1');
   });
 }

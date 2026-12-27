@@ -608,6 +608,24 @@ abstract class AppLocalizations {
   /// **'How many questions'**
   String get runCountTitle;
 
+  /// No description provided for @runAutoAdvanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-advance'**
+  String get runAutoAdvanceTitle;
+
+  /// No description provided for @runAutoAdvanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Move on when the answer is correct'**
+  String get runAutoAdvanceLabel;
+
+  /// No description provided for @runAutoAdvanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A wrong or unanswered question waits for you'**
+  String get runAutoAdvanceHint;
+
   /// No description provided for @runStart.
   ///
   /// In en, this message translates to:

@@ -47,14 +47,19 @@ class ExamRunSettingsScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: switch (state.status) {
-                    ExamDetailStatus.ready =>
-                      _SettingsBody(exam: state.exam!, examId: examId),
-                    ExamDetailStatus.notFound =>
-                      Center(child: Text(l10n.examDetailNotFound)),
-                    ExamDetailStatus.failure =>
-                      Center(child: Text(l10n.examListError)),
-                    ExamDetailStatus.loading =>
-                      const Center(child: CircularProgressIndicator()),
+                    ExamDetailStatus.ready => _SettingsBody(
+                      exam: state.exam!,
+                      examId: examId,
+                    ),
+                    ExamDetailStatus.notFound => Center(
+                      child: Text(l10n.examDetailNotFound),
+                    ),
+                    ExamDetailStatus.failure => Center(
+                      child: Text(l10n.examListError),
+                    ),
+                    ExamDetailStatus.loading => const Center(
+                      child: CircularProgressIndicator(),
+                    ),
                   },
                 ),
               ],
@@ -80,6 +85,7 @@ class _SettingsBodyState extends State<_SettingsBody> {
   RunQuestionFilter _filter = RunQuestionFilter.all;
   bool _shuffleQuestions = false;
   bool _shuffleOptions = false;
+  bool _autoAdvance = true;
   int? _count;
 
   List<Question> get _filtered {
@@ -179,6 +185,25 @@ class _SettingsBodyState extends State<_SettingsBody> {
         ),
         const SizedBox(height: 14),
         SectionCard(
+          title: l10n.runAutoAdvanceTitle,
+          icon: Icons.skip_next,
+          children: <Widget>[
+            SwitchListTile.adaptive(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 2),
+              value: _autoAdvance,
+              onChanged: (bool value) => setState(() => _autoAdvance = value),
+              title: Text(l10n.runAutoAdvanceLabel),
+              subtitle: Text(
+                l10n.runAutoAdvanceHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        SectionCard(
           title: l10n.runCountTitle,
           icon: Icons.format_list_numbered,
           children: <Widget>[
@@ -218,17 +243,18 @@ class _SettingsBodyState extends State<_SettingsBody> {
             onPressed: available == 0
                 ? null
                 : () => Navigator.of(context).push(
-                      ExamRunScreen.route(
-                        exam: widget.exam,
-                        examId: widget.examId,
-                        config: RunConfig(
-                          filter: _filter,
-                          shuffleQuestions: _shuffleQuestions,
-                          shuffleOptions: _shuffleOptions,
-                          count: chosen,
-                        ),
+                    ExamRunScreen.route(
+                      exam: widget.exam,
+                      examId: widget.examId,
+                      config: RunConfig(
+                        filter: _filter,
+                        shuffleQuestions: _shuffleQuestions,
+                        shuffleOptions: _shuffleOptions,
+                        count: chosen,
+                        autoAdvanceOnCorrect: _autoAdvance,
                       ),
                     ),
+                  ),
             child: Text(l10n.runStart),
           ),
         ),
@@ -237,17 +263,17 @@ class _SettingsBodyState extends State<_SettingsBody> {
           children: <Widget>[
             Expanded(
               child: TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  ExamDetailScreen.route(examId: widget.examId),
-                ),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .push(ExamDetailScreen.route(examId: widget.examId)),
                 child: Text(l10n.runReadAll),
               ),
             ),
             Expanded(
               child: TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  ExamHistoryScreen.route(examId: widget.examId),
-                ),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .push(ExamHistoryScreen.route(examId: widget.examId)),
                 child: Text(l10n.historyTitle),
               ),
             ),

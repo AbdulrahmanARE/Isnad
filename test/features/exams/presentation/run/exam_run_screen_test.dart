@@ -57,14 +57,18 @@ void main() {
     databaseFactory = databaseFactoryFfiNoIsolate;
   });
 
-  Future<void> pumpRun(WidgetTester tester) async {
+  Future<void> pumpRun(
+    WidgetTester tester, {
+    bool autoAdvanceOnCorrect = false,
+  }) async {
     final ExamRunCubit cubit = ExamRunCubit(
       buildExam(),
-      const RunConfig(
+      RunConfig(
         filter: RunQuestionFilter.all,
         shuffleQuestions: false,
         shuffleOptions: false,
         count: 10,
+        autoAdvanceOnCorrect: autoAdvanceOnCorrect,
       ),
     );
     await tester.pumpWidget(
@@ -141,8 +145,9 @@ void main() {
   testWidgets('saves every answer so the attempt can be continued', (
     WidgetTester tester,
   ) async {
-    final AppDatabase database =
-        await AppDatabase.open(path: inMemoryDatabasePath);
+    final AppDatabase database = await AppDatabase.open(
+      path: inMemoryDatabasePath,
+    );
     await getIt.reset();
     final ExamRepository exams = ExamRepository(database);
     getIt
@@ -199,5 +204,80 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('فكر في اللي بيتقاس بأي قيمة.'), findsOneWidget);
+  });
+
+  testWidgets('moves on by itself after a correct answer', (
+    WidgetTester tester,
+  ) async {
+    await pumpRun(tester, autoAdvanceOnCorrect: true);
+
+    await tester.tap(find.text('Temperature'));
+    await tester.pump();
+
+    // The mark shows first, then the run moves on.
+    expect(find.text('الحرارة متغير مستمر.'), findsOneWidget);
+    expect(find.text('Simulation always needs a computer.'), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Simulation always needs a computer.'), findsOneWidget);
+  });
+
+  testWidgets('a wrong answer stays put until the user moves on', (
+    WidgetTester tester,
+  ) async {
+    await pumpRun(tester, autoAdvanceOnCorrect: true);
+
+    await tester.tap(find.text('Customers'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Which one is continuous?'), findsOneWidget);
+    expect(find.text('التالي'), findsOneWidget);
+  });
+
+  testWidgets('an unanswered question never moves by itself', (
+    WidgetTester tester,
+  ) async {
+    await pumpRun(tester, autoAdvanceOnCorrect: true);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Which one is continuous?'), findsOneWidget);
+  });
+
+  testWidgets('the last question waits for the finish button', (
+    WidgetTester tester,
+  ) async {
+    await pumpRun(tester, autoAdvanceOnCorrect: true);
+
+    await tester.tap(find.text('Temperature'));
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pumpAndSettle();
+    expect(find.text('Simulation always needs a computer.'), findsOneWidget);
+
+    await tester.tap(find.text('غلط'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    // Nothing to move on to, so the finish button is still there.
+    expect(find.text('Simulation always needs a computer.'), findsOneWidget);
+    expect(find.text('إنهاء الامتحان'), findsOneWidget);
+  });
+
+  testWidgets('a correct answer waits when the setting is off', (
+    WidgetTester tester,
+  ) async {
+    await pumpRun(tester);
+
+    await tester.tap(find.text('Temperature'));
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Which one is continuous?'), findsOneWidget);
+    expect(find.text('الحرارة متغير مستمر.'), findsOneWidget);
   });
 }
