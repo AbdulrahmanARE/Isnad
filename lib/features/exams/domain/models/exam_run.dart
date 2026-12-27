@@ -74,6 +74,8 @@ class ExamRun extends Equatable {
         config.shuffleQuestions,
         config.shuffleOptions,
         config.count,
+        config.autoAdvanceOnCorrect,
+        config.autoAdvanceDelayMs,
         questionIds,
         answers,
         currentIndex,

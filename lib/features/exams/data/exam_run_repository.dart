@@ -8,7 +8,7 @@ import '../presentation/run/run_models.dart';
 /// finished attempt keeps its own score.
 class ExamRunRepository {
   ExamRunRepository(this._database, {DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _database;
 
@@ -24,6 +24,8 @@ class ExamRunRepository {
       'shuffle_questions': run.config.shuffleQuestions ? 1 : 0,
       'shuffle_options': run.config.shuffleOptions ? 1 : 0,
       'question_count': run.config.count,
+      'auto_advance': run.config.autoAdvanceOnCorrect ? 1 : 0,
+      'auto_advance_ms': run.config.autoAdvanceDelayMs,
       'question_ids': jsonEncode(run.questionIds),
       'answers': _encodeAnswers(run.answers),
       'current_index': run.currentIndex,
@@ -81,9 +83,7 @@ class ExamRunRepository {
   Future<ExamRun?> resumeRun(int runId) async {
     await _database.db.update(
       'exam_runs',
-      <String, Object?>{
-        'updated_at': _clock().toUtc().toIso8601String(),
-      },
+      <String, Object?>{'updated_at': _clock().toUtc().toIso8601String()},
       where: 'id = ?',
       whereArgs: <Object?>[runId],
     );
@@ -182,6 +182,9 @@ class ExamRunRepository {
         shuffleQuestions: (row['shuffle_questions']! as int) == 1,
         shuffleOptions: (row['shuffle_options']! as int) == 1,
         count: row['question_count']! as int,
+        autoAdvanceOnCorrect: ((row['auto_advance'] as int?) ?? 1) == 1,
+        autoAdvanceDelayMs: (row['auto_advance_ms'] as int?) ??
+            RunConfig.defaultAutoAdvanceDelayMs,
       ),
       questionIds: ids.map((dynamic id) => '$id').toList(growable: false),
       answers: _decodeAnswers(row['answers']! as String),

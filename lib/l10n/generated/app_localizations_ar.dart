@@ -291,6 +291,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get runCountTitle => 'عدد الأسئلة';
 
   @override
+  String get runAutoAdvanceSpeed => 'السرعة';
+
+  @override
+  String runAutoAdvanceSeconds(String seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String get runAutoAdvanceTitle => 'الانتقال التلقائي';
+
+  @override
+  String get runAutoAdvanceLabel => 'انتقل للسؤال التالي لما الإجابة تبقى صح';
+
+  @override
+  String get runAutoAdvanceHint =>
+      'لو الإجابة غلط أو ما جاوبتش، الشاشة بتستنى ضغطتك';
+
+  @override
   String get runStart => 'ابدأ الامتحان';
 
   @override

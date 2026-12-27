@@ -296,6 +296,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get runCountTitle => 'How many questions';
 
   @override
+  String get runAutoAdvanceSpeed => 'Speed';
+
+  @override
+  String runAutoAdvanceSeconds(String seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get runAutoAdvanceTitle => 'Auto-advance';
+
+  @override
+  String get runAutoAdvanceLabel => 'Move on when the answer is correct';
+
+  @override
+  String get runAutoAdvanceHint =>
+      'A wrong or unanswered question waits for you';
+
+  @override
   String get runStart => 'Start the exam';
 
   @override
