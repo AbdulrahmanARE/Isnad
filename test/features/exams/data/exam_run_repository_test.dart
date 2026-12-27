@@ -268,4 +268,63 @@ void main() {
     expect(byName.containsKey('auto_advance'), isTrue);
     expect(byName['auto_advance']!['dflt_value'], '1');
   });
+
+  test('keeps the pace the user picked with the attempt', () async {
+    final int examId = await exams.saveExam(buildExam());
+    await runs.startRun(
+      ExamRun(
+        examId: examId,
+        config: const RunConfig(
+          filter: RunQuestionFilter.all,
+          shuffleQuestions: false,
+          shuffleOptions: false,
+          count: 2,
+          autoAdvanceDelayMs: 1400,
+        ),
+        questionIds: const <String>['q1', 'q2'],
+        answers: <int, Set<String>>{},
+        currentIndex: 0,
+        total: 2,
+      ),
+    );
+
+    final ExamRun? open = await runs.openRun(examId);
+    expect(open!.config.autoAdvanceDelayMs, 1400);
+  });
+
+  test('an attempt saved before the pace existed gets the default', () async {
+    final int examId = await exams.saveExam(buildExam());
+    await database.db.insert('exam_runs', <String, Object?>{
+      'exam_id': examId,
+      'filter': RunQuestionFilter.all.name,
+      'shuffle_questions': 0,
+      'shuffle_options': 0,
+      'question_count': 2,
+      'question_ids': '["q1","q2"]',
+      'answers': '{}',
+      'current_index': 0,
+      'total': 2,
+      'started_at': DateTime.now().toUtc().toIso8601String(),
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
+
+    final ExamRun? open = await runs.openRun(examId);
+    expect(
+      open!.config.autoAdvanceDelayMs,
+      RunConfig.defaultAutoAdvanceDelayMs,
+    );
+  });
+
+  test('the schema carries the pace column', () async {
+    final List<Map<String, Object?>> columns = await database.db.rawQuery(
+      'PRAGMA table_info(exam_runs)',
+    );
+    final Map<String, Map<String, Object?>> byName =
+        <String, Map<String, Object?>>{
+          for (final Map<String, Object?> column in columns)
+            column['name']! as String: column,
+        };
+    expect(byName.containsKey('auto_advance_ms'), isTrue);
+    expect(byName['auto_advance_ms']!['dflt_value'], '900');
+  });
 }

@@ -280,4 +280,45 @@ void main() {
     expect(find.text('Which one is continuous?'), findsOneWidget);
     expect(find.text('الحرارة متغير مستمر.'), findsOneWidget);
   });
+
+  testWidgets('moves on at the pace the run was set to', (
+    WidgetTester tester,
+  ) async {
+    final ExamRunCubit cubit = ExamRunCubit(
+      buildExam(),
+      const RunConfig(
+        filter: RunQuestionFilter.all,
+        shuffleQuestions: false,
+        shuffleOptions: false,
+        count: 10,
+        autoAdvanceDelayMs: 2000,
+      ),
+    );
+    await tester.pumpWidget(
+      BlocProvider<ExamRunCubit>.value(
+        value: cubit,
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ExamRunScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Temperature'));
+    await tester.pump();
+
+    // Two seconds is the chosen pace, so a shorter wait must not move it.
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(find.text('Which one is continuous?'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Simulation always needs a computer.'), findsOneWidget);
+  });
 }

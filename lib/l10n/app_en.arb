@@ -158,6 +158,15 @@
   "runOptionsOrderOriginal": "Original order",
   "runOptionsOrderRandom": "Random",
   "runCountTitle": "How many questions",
+  "runAutoAdvanceSpeed": "Speed",
+  "runAutoAdvanceSeconds": "{seconds}s",
+  "@runAutoAdvanceSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
   "runAutoAdvanceTitle": "Auto-advance",
   "runAutoAdvanceLabel": "Move on when the answer is correct",
   "runAutoAdvanceHint": "A wrong or unanswered question waits for you",

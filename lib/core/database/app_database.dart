@@ -7,13 +7,14 @@ import 'package:sqflite/sqflite.dart';
 /// Version 2 adds exam runs: saved attempts with their answers and score.
 /// Version 3 adds the subjects list the user keeps, so a subject has one name.
 /// Version 4 records how long an attempt actually ran.
-/// Version 5 records whether a correct answer moves the run on by itself.
+/// Version 5 records whether a correct answer moves the run on by itself, and
+/// version 6 how long it waits before it does.
 class AppDatabase {
   AppDatabase._(this.db);
 
   final Database db;
 
-  static const int schemaVersion = 5;
+  static const int schemaVersion = 6;
   static const String fileName = 'isnad.db';
 
   static Future<AppDatabase> open({String? path}) async {
@@ -36,6 +37,9 @@ class AppDatabase {
         }
         if (oldVersion < 5) {
           await _addAutoAdvance(db);
+        }
+        if (oldVersion < 6) {
+          await _addAutoAdvanceDelay(db);
         }
       },
     );
@@ -148,6 +152,7 @@ class AppDatabase {
         shuffle_options INTEGER NOT NULL,
         question_count INTEGER NOT NULL,
         auto_advance INTEGER NOT NULL DEFAULT 1,
+        auto_advance_ms INTEGER NOT NULL DEFAULT 900,
         question_ids TEXT NOT NULL,
         answers TEXT NOT NULL,
         current_index INTEGER NOT NULL,
@@ -181,6 +186,15 @@ class AppDatabase {
     await db.execute(
       'ALTER TABLE exam_runs ADD COLUMN auto_advance INTEGER NOT NULL '
       'DEFAULT 1',
+    );
+  }
+
+  /// Version 6: how long the correct answer stays on screen before the run
+  /// moves on, so the pace is the user's to choose.
+  static Future<void> _addAutoAdvanceDelay(Database db) async {
+    await db.execute(
+      'ALTER TABLE exam_runs ADD COLUMN auto_advance_ms INTEGER NOT NULL '
+      'DEFAULT 900',
     );
   }
 

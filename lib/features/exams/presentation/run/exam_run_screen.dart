@@ -80,10 +80,6 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
   /// lost.
   Future<void> _queue = Future<void>.value();
 
-  /// How long a correct answer stays on screen before the run moves on: long
-  /// enough to see the mark, short enough not to feel like waiting.
-  static const Duration _autoAdvanceDelay = Duration(milliseconds: 900);
-
   /// The pending move to the next question. Cancelled whenever another answer
   /// lands, the screen closes, or the user moves on by hand.
   Timer? _autoAdvance;
@@ -135,7 +131,7 @@ class _ExamRunScreenState extends State<ExamRunScreen> {
       return;
     }
     final int from = state.index;
-    _autoAdvance = Timer(_autoAdvanceDelay, () {
+    _autoAdvance = Timer(Duration(milliseconds: state.config.autoAdvanceDelayMs), () {
       if (!mounted) {
         return;
       }

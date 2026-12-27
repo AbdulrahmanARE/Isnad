@@ -25,6 +25,7 @@ class ExamRunRepository {
       'shuffle_options': run.config.shuffleOptions ? 1 : 0,
       'question_count': run.config.count,
       'auto_advance': run.config.autoAdvanceOnCorrect ? 1 : 0,
+      'auto_advance_ms': run.config.autoAdvanceDelayMs,
       'question_ids': jsonEncode(run.questionIds),
       'answers': _encodeAnswers(run.answers),
       'current_index': run.currentIndex,
@@ -182,6 +183,8 @@ class ExamRunRepository {
         shuffleOptions: (row['shuffle_options']! as int) == 1,
         count: row['question_count']! as int,
         autoAdvanceOnCorrect: ((row['auto_advance'] as int?) ?? 1) == 1,
+        autoAdvanceDelayMs: (row['auto_advance_ms'] as int?) ??
+            RunConfig.defaultAutoAdvanceDelayMs,
       ),
       questionIds: ids.map((dynamic id) => '$id').toList(growable: false),
       answers: _decodeAnswers(row['answers']! as String),
